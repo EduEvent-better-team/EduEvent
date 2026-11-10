@@ -1,0 +1,141 @@
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.db import transaction
+from django.utils import timezone
+
+from .interfaces import EventDetails, IEventQuery, INotificationService
+from .models import Event, Notification
+
+
+EVENT_FIELDS = (
+    "title", "description", "starts_at", "location", "presenter",
+    "participant_limit", "category",
+)
+
+
+class EventQuery(IEventQuery):
+    def get_event_details(self, event_id):
+        event = Event.objects.select_related("category").filter(
+            pk=event_id, status=Event.Status.PUBLISHED
+        ).first()
+        if event is None:
+            return None
+        return EventDetails(
+            id=event.pk,
+            organizer_id=event.organizer_id,
+            title=event.title,
+            description=event.description,
+            starts_at=event.starts_at,
+            location=event.location,
+            presenter=event.presenter,
+            participant_limit=event.participant_limit,
+            category_id=event.category_id,
+            category_name=event.category.name,
+        )
+
+
+class NotificationService(INotificationService):
+    def create_notification(self, recipient_id, message, *, event_id=None, deliver_at=None):
+        notification = Notification(
+            recipient_id=recipient_id,
+            event_id=event_id,
+            message=message.strip(),
+            deliver_at=deliver_at if deliver_at is not None else timezone.now(),
+        )
+        notification.full_clean()
+        notification.save()
+        return notification.pk
+
+    @transaction.atomic
+    def schedule_reminder(self, recipient_id, event_id, deliver_at):
+        event = Event.objects.select_for_update().get(pk=event_id)
+        if event.status != Event.Status.PUBLISHED:
+            raise ValidationError("Only published events can have reminders.")
+        if not timezone.now() < deliver_at < event.starts_at:
+            raise ValidationError("A reminder must be scheduled before the event and in the future.")
+        return self.create_notification(
+            recipient_id,
+            f'Reminder: "{event.title}" starts at {event.starts_at.isoformat()} at {event.location}.',
+            event_id=event.pk,
+            deliver_at=deliver_at,
+        )
+
+
+def require_permission(user, permission):
+    if not user.is_authenticated or not user.has_perm(f"events.{permission}"):
+        raise PermissionDenied
+
+
+def get_owned_event(user, event_id, permission):
+    require_permission(user, permission)
+    event = Event.objects.select_for_update().get(pk=event_id)
+    if event.organizer_id != user.pk:
+        raise PermissionDenied
+    return event
+
+
+def validate_future_start(event):
+    if event.starts_at <= timezone.now():
+        raise ValidationError({"starts_at": "The event must start in the future."})
+
+
+def release_pending_notifications(event, message):
+    Notification.objects.filter(event=event, deliver_at__gt=timezone.now()).update(
+        message=message, deliver_at=timezone.now()
+    )
+
+
+def create_event(user, data):
+    require_permission(user, "add_event")
+    event = Event(organizer=user, **{field: data[field] for field in EVENT_FIELDS})
+    event.full_clean()
+    validate_future_start(event)
+    event.save()
+    return event
+
+
+@transaction.atomic
+def update_event(user, event_id, data):
+    event = get_owned_event(user, event_id, "change_event")
+    if event.status == Event.Status.CANCELLED:
+        raise ValidationError("Cancelled events cannot be edited.")
+    if event.status == Event.Status.PUBLISHED and data["participant_limit"] < event.participant_limit:
+        raise ValidationError({"participant_limit": "The limit cannot be reduced after publication."})
+    previous_start = event.starts_at
+    previous_location = event.location
+    previous_title = event.title
+    for field in EVENT_FIELDS:
+        setattr(event, field, data[field])
+    event.full_clean()
+    validate_future_start(event)
+    event.save()
+    if (previous_start, previous_location, previous_title) != (event.starts_at, event.location, event.title):
+        release_pending_notifications(
+            event,
+            f'Event updated: "{event.title}" starts at {event.starts_at.isoformat()} at {event.location}.',
+        )
+    return event
+
+
+@transaction.atomic
+def publish_event(user, event_id):
+    event = get_owned_event(user, event_id, "publish_event")
+    if event.status != Event.Status.DRAFT:
+        raise ValidationError("Only draft events can be published.")
+    event.full_clean()
+    validate_future_start(event)
+    event.status = Event.Status.PUBLISHED
+    event.save(update_fields=["status"])
+    return event
+
+
+@transaction.atomic
+def cancel_event(user, event_id):
+    event = get_owned_event(user, event_id, "cancel_event")
+    event.status = Event.Status.CANCELLED
+    event.save(update_fields=["status"])
+    release_pending_notifications(event, f'Event cancelled: "{event.title}".')
+    return event
+
+
+def notification_history(user):
+    return Notification.objects.filter(recipient=user, deliver_at__lte=timezone.now())
