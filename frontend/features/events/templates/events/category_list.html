@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Categories — EduEvent{% endblock %}
+{% block content %}
+<section class="events-panel">
+    {% include "events/_navigation.html" %}
+    <h2>Event categories</h2>
+    <p>Categories are shared by all organisers. Categories used by events cannot be deleted.</p>
+    {% if perms.events.add_category %}<p><a href="{% url 'events:category_create' %}">Create a category</a></p>{% endif %}
+    <ul class="events-items">
+        {% for category in page_obj %}
+        <li>
+            <strong>{{ category.name }}</strong>
+            {% if perms.events.change_category %}<a href="{% url 'events:category_edit' category.pk %}">Edit <span class="events-visually-hidden">{{ category.name }}</span></a>{% endif %}
+            {% if perms.events.delete_category %}
+            <form method="post" action="{% url 'events:category_delete' category.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="events-danger">Delete <span class="events-visually-hidden">{{ category.name }}</span></button>
+            </form>
+            {% endif %}
+        </li>
+        {% empty %}<li>No categories yet.</li>{% endfor %}
+    </ul>
+    {% include "events/_pagination.html" %}
+</section>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Notifications — EduEvent{% endblock %}
+{% block content %}
+<section class="events-panel">
+    {% include "events/_navigation.html" %}
+    <h2>Notification history</h2>
+    <p>Messages and reminders stay here after you read them.</p>
+    <ul class="events-items">
+        {% for notification in page_obj %}
+        <li>
+            {% if not notification.read_at %}<strong>Unread</strong>{% else %}<span>Read</span>{% endif %}
+            <time datetime="{{ notification.deliver_at|date:'c' }}">{{ notification.deliver_at|date:"Y-m-d H:i T" }}</time>
+            <div>{{ notification.message|linebreaks }}</div>
+            {% if not notification.read_at %}
+            <form method="post" action="{% url 'events:notification_read' notification.pk %}">
+                {% csrf_token %}
+                <button type="submit">Mark as read</button>
+            </form>
+            {% endif %}
+        </li>
+        {% empty %}<li>You have no notifications yet.</li>{% endfor %}
+    </ul>
+    {% include "events/_pagination.html" %}
+</section>
+{% endblock %}

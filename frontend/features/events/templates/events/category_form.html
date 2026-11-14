@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{% if category %}Edit category{% else %}Create category{% endif %} — EduEvent{% endblock %}
+{% block content %}
+<section class="events-panel">
+    {% include "events/_navigation.html" %}
+    <h2>{% if category %}Edit category{% else %}Create category{% endif %}</h2>
+    <form method="post" class="events-form">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Save category</button>
+        <a href="{% url 'events:category_list' %}">Back to categories</a>
+    </form>
+</section>
+{% endblock %}

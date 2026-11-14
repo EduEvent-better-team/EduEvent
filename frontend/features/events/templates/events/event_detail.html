@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ event.title }} — EduEvent{% endblock %}
+{% block content %}
+<section class="events-panel">
+    {% include "events/_navigation.html" %}
+    <h2>{{ event.title }}</h2>
+    <p><strong>Status:</strong> {{ event.get_status_display }}</p>
+    <div>{{ event.description|linebreaks }}</div>
+    <dl>
+        <dt>Starts</dt><dd>{{ event.starts_at|date:"Y-m-d H:i T" }}</dd>
+        <dt>Location</dt><dd>{{ event.location }}</dd>
+        <dt>Presenter</dt><dd>{{ event.presenter }}</dd>
+        <dt>Category</dt><dd>{{ event.category.name }}</dd>
+        <dt>Participant limit</dt><dd>{{ event.participant_limit }}</dd>
+    </dl>
+    {% if event.status != "cancelled" %}
+        {% if perms.events.change_event %}<p><a href="{% url 'events:event_edit' event.pk %}">Edit event</a></p>{% endif %}
+        {% if event.status == "draft" and perms.events.publish_event %}
+        <form method="post" action="{% url 'events:event_publish' event.pk %}">
+            {% csrf_token %}
+            <p>Publishing makes this event available to participants.</p>
+            <button type="submit">Publish event</button>
+        </form>
+        {% endif %}
+        {% if perms.events.cancel_event %}
+        <form method="post" action="{% url 'events:event_cancel' event.pk %}">
+            {% csrf_token %}
+            <p>Cancellation is permanent. A cancelled event cannot be edited or published again.</p>
+            <button type="submit" class="events-danger">Cancel event</button>
+        </form>
+        {% endif %}
+    {% endif %}
+</section>
+{% endblock %}

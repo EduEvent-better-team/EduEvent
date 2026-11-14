@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}My events — EduEvent{% endblock %}
+{% block content %}
+<section class="events-panel">
+    {% include "events/_navigation.html" %}
+    <h2>My events</h2>
+    {% if perms.events.add_event %}<p><a href="{% url 'events:event_create' %}">Create an event</a></p>{% endif %}
+    <div class="events-table">
+        <table>
+            <caption>Events you organise</caption>
+            <thead><tr><th scope="col">Title</th><th scope="col">Starts</th><th scope="col">Category</th><th scope="col">Limit</th><th scope="col">Status</th></tr></thead>
+            <tbody>
+                {% for event in page_obj %}
+                <tr>
+                    <td><a href="{% url 'events:event_detail' event.pk %}">{{ event.title }}</a></td>
+                    <td>{{ event.starts_at|date:"Y-m-d H:i T" }}</td>
+                    <td>{{ event.category.name }}</td>
+                    <td>{{ event.participant_limit }}</td>
+                    <td>{{ event.get_status_display }}</td>
+                </tr>
+                {% empty %}<tr><td colspan="5">You have not created any events yet.</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include "events/_pagination.html" %}
+</section>
+{% endblock %}

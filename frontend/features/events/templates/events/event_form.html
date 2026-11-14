@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load tz %}
+{% block title %}{% if event %}Edit event{% else %}Create event{% endif %} — EduEvent{% endblock %}
+{% block content %}
+<section class="events-panel">
+    {% include "events/_navigation.html" %}
+    <h2>{% if event %}Edit event{% else %}Create event{% endif %}</h2>
+    {% get_current_timezone as current_timezone %}
+    <p>Enter dates and times in {{ current_timezone }}.</p>
+    {% if not event %}<p>New events are saved as drafts. Publish the event when it is ready.</p>{% endif %}
+    {% if perms.events.add_category %}<p><a href="{% url 'events:category_create' %}">Create a category</a> before filling out this form if you need a new one.</p>{% endif %}
+    <form method="post" class="events-form">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Save event</button>
+        {% if event %}<a href="{% url 'events:event_detail' event.pk %}">Back to event</a>{% else %}<a href="{% url 'events:event_list' %}">Back to my events</a>{% endif %}
+    </form>
+</section>
+{% endblock %}
