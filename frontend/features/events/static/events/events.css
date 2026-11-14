@@ -1,0 +1,47 @@
+.events-panel {
+    max-width: 64rem;
+    margin: 2rem auto;
+    padding: 1rem;
+    color: #172536;
+    font-family: system-ui, sans-serif;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.events-panel a { color: #174e96; }
+.events-navigation, .events-pagination { display: flex; flex-wrap: wrap; gap: 1rem; }
+.events-navigation { padding-bottom: 1rem; border-bottom: 1px solid #cbd5e1; }
+.events-panel form { margin: 1rem 0; }
+.events-form { max-width: 40rem; }
+.events-form label { display: block; font-weight: 600; }
+.events-form input, .events-form select, .events-form textarea {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 0.6rem;
+    border: 1px solid #64748b;
+    border-radius: 0.25rem;
+    font: inherit;
+}
+.events-form .helptext { display: block; color: #475569; }
+.events-panel button {
+    padding: 0.55rem 0.9rem;
+    color: #fff;
+    background: #174e96;
+    border: 0;
+    border-radius: 0.25rem;
+    font: inherit;
+    cursor: pointer;
+}
+.events-panel button.events-danger { background: #9b2929; }
+.events-panel :focus-visible { outline: 3px solid #b45309; outline-offset: 3px; }
+.events-panel .errorlist, .events-messages .error { color: #9b2929; }
+.events-messages .success { color: #166534; }
+.events-table { overflow-x: auto; }
+.events-panel table { width: 100%; border-collapse: collapse; }
+.events-panel th, .events-panel td { text-align: left; padding: 0.75rem; border-bottom: 1px solid #cbd5e1; }
+.events-panel caption { text-align: left; margin-bottom: 0.5rem; }
+.events-panel dt { font-weight: 600; }
+.events-panel dd { margin: 0 0 0.75rem; }
+.events-items { list-style: none; padding: 0; }
+.events-items > li { margin: 1rem 0; padding: 1rem; border: 1px solid #cbd5e1; border-radius: 0.25rem; }
+.events-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

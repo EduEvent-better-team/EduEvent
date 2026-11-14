@@ -1,0 +1,12 @@
+{% load static %}
+<link rel="stylesheet" href="{% static 'events/events.css' %}">
+<nav class="events-navigation" aria-label="Events and communication">
+    {% if perms.events.view_event %}<a href="{% url 'events:event_list' %}">My events</a>{% endif %}
+    {% if perms.events.view_category %}<a href="{% url 'events:category_list' %}">Categories</a>{% endif %}
+    <a href="{% url 'events:notification_list' %}">Notifications</a>
+</nav>
+{% if messages %}
+<ul class="events-messages" aria-live="polite">
+    {% for message in messages %}<li class="{{ message.tags }}">{{ message }}</li>{% endfor %}
+</ul>
+{% endif %}
