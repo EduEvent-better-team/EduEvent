@@ -53,6 +53,7 @@ INSTALLED_APPS = [
 
     # Wspólne strony i szablony
     'backend.modules.core.apps.CoreConfig',
+    'backend.modules.events.apps.EventsConfig',
 ]
 
 MIDDLEWARE = [
@@ -93,6 +94,7 @@ ASGI_APPLICATION = 'backend.app.asgi.application'
 # Każdy nowy moduł trzeba dopisać do tej mapy.
 MIGRATION_MODULES = {
     "core": "database.migrations.core",
+    "events": "database.migrations.events",
 }
 
 FIXTURE_DIRS = [BASE_DIR / "database" / "demo-data"]

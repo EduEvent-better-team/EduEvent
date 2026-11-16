@@ -6,7 +6,9 @@
 
 The project uses Django 5.2, PostgreSQL 17 and HTML templates. It includes the `core` module, URL routing, a shared `base.html` layout and a home page. The layout contains a header, a Home link, a content block and a footer. Backend code, frontend templates, database migrations and documentation have separate directories.
 
-Event management, user-facing account screens, registration, attendance, reports, notifications and the calendar are not implemented yet.
+The Group 3 events module provides organiser event management, categories, participant limits, and in-app notifications and reminders. See [Events and communication](docs/events.md) for its interfaces, permissions, routes and setup.
+
+User-facing account screens, registration, the participant catalogue, attendance, reports and the calendar are not implemented yet.
 
 ## Local setup on Windows
 
@@ -16,7 +18,7 @@ Use Python 3.12 and Docker Desktop with Linux containers. Start Docker Desktop f
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
-# Set your local DB_PASSWORD in .env before starting the database.
+# Ustaw DB_PASSWORD i DB_HOST=127.0.0.1 w .env przed uruchomieniem bazy.
 docker compose up -d --wait db
 .\.venv\Scripts\python.exe manage.py migrate
 .\.venv\Scripts\python.exe manage.py runserver
