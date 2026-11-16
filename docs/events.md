@@ -70,3 +70,44 @@ an event converts its pending notifications to immediate cancellation notices.
 Changing its title, time or location converts pending notifications to immediate
 update notices, avoiding stale reminders. Already delivered history is retained.
 Callers may schedule new reminders after an event update.
+
+## Setup and verification
+
+With the dependencies installed and PostgreSQL 17 configured as described in
+the project README, run:
+
+```sh
+python manage.py migrate
+python manage.py check
+python manage.py makemigrations --check --dry-run
+python manage.py test backend.modules.events
+```
+
+When Django runs on the host and PostgreSQL runs in Docker, set
+`DB_HOST=127.0.0.1` in the local `.env`. The `DB_HOST=db` value in `.env.example`
+is for Django running inside the Compose network. Start PostgreSQL with
+`docker compose up -d --wait db`. Tests use the configured PostgreSQL backend
+and create a separate `test_eduevent` database with the default database name;
+the database role must be allowed to create test databases.
+
+The initial migration is in `database/migrations/events/0001_initial.py`.
+Django creates the standard model permissions and the custom publish/cancel
+permissions during migration. C1 can then assign them to its organiser group.
+
+After login through C1, open `/events/` for organiser event management,
+`/events/categories/` for category management, or `/events/notifications/` for
+the current user's notification history. The event detail screen here is only
+for its owner; Group 5 owns participant-facing event details and can use
+`EventQuery`. Scheduled reminders appear on the next inbox page request after
+their delivery time.
+
+Tests cover lifecycle transitions, ownership and permissions, positive limits,
+the published-event query, reminder timing, retained history, category
+protection, HTML rendering, escaping and CSRF protection.
+
+Verification passed all 35 tests on PostgreSQL 17, including applying the initial
+migration, row-lock contention from a separate connection, and rolling back an
+event cancellation together with its pending notification changes. Django system
+checks and the migration drift check also passed. The PostgreSQL-specific tests
+are in `tests/test_postgresql.py`; they are skipped on other database backends.
+Concurrent participant registration still needs integration tests with Group 4.

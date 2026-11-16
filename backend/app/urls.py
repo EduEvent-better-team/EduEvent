@@ -21,4 +21,5 @@ urlpatterns = [
     path('admin/', admin.site.urls),
 
     path("", include("backend.modules.core.urls")),
+    path("events/", include("backend.modules.events.urls")),
 ]
