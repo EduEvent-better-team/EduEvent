@@ -6,7 +6,7 @@ from django.db import IntegrityError, transaction
 from django.test import TestCase
 from django.utils import timezone
 
-from backend.modules.events.models import Event, Notification
+from backend.modules.events.models import Category, Event, Notification
 from backend.modules.events.services import (
     EventQuery, NotificationService, cancel_event, create_event,
     notification_history, publish_event, update_event,
@@ -30,6 +30,32 @@ class EventServiceTests(TestCase):
         cancel_event(self.organizer, self.event.pk)
         self.assertIsNone(query.get_event_details(self.event.pk))
         self.assertIsNone(query.get_event_details(999999))
+
+    def test_catalogue_and_calendar_share_published_details(self):
+        start = self.event.starts_at
+        end = start + timedelta(days=1)
+        other = Category.objects.create(name="Lectures")
+
+        def published(at, category):
+            return create_event_record(
+                self.organizer, status=Event.Status.PUBLISHED, starts_at=at, category=category
+            )
+
+        last = published(end, self.event.category)
+        first = published(start, self.event.category)
+        middle = published(start + timedelta(hours=1), other)
+        create_event_record(self.organizer, status=Event.Status.CANCELLED)
+        query = EventQuery()
+        with self.assertNumQueries(1):
+            events = query.list_published_events()
+        self.assertEqual([item.id for item in events], [first.pk, middle.pk, last.pk])
+        self.assertEqual(query.list_published_events(date_from=start, date_to=end), events[:2])
+        self.assertEqual(query.list_published_events(date_from=end), events[2:])
+        self.assertEqual(query.list_published_events(date_to=start), [])
+        self.assertEqual(
+            query.list_published_events(self.event.category_id, start, end),
+            [query.get_event_details(first.pk)],
+        )
 
     def test_creation_ignores_forged_owner_and_status(self):
         data = event_data()

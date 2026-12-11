@@ -2,7 +2,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.utils import timezone
 
-from .interfaces import EventDetails, IEventQuery, INotificationService
+from .interfaces import EventDetails, IEventQuery, INotificationService, IUserContext
 from .models import Event, Notification
 
 
@@ -13,12 +13,26 @@ EVENT_FIELDS = (
 
 
 class EventQuery(IEventQuery):
+    def _published(self):
+        return Event.objects.filter(status=Event.Status.PUBLISHED).select_related("category")
+
     def get_event_details(self, event_id):
-        event = Event.objects.select_related("category").filter(
-            pk=event_id, status=Event.Status.PUBLISHED
-        ).first()
-        if event is None:
-            return None
+        event = self._published().filter(pk=event_id).first()
+        return self._details(event) if event else None
+
+    def list_published_events(self, category_id=None, date_from=None, date_to=None):
+        """Return events starting in [date_from, date_to), in start order."""
+        events = self._published()
+        if category_id is not None:
+            events = events.filter(category_id=category_id)
+        if date_from is not None:
+            events = events.filter(starts_at__gte=date_from)
+        if date_to is not None:
+            events = events.filter(starts_at__lt=date_to)
+        return [self._details(event) for event in events]
+
+    @staticmethod
+    def _details(event):
         return EventDetails(
             id=event.pk,
             organizer_id=event.organizer_id,
@@ -60,7 +74,7 @@ class NotificationService(INotificationService):
         )
 
 
-def require_permission(user, permission):
+def require_permission(user: IUserContext, permission):
     if not user.is_authenticated or not user.has_perm(f"events.{permission}"):
         raise PermissionDenied
 
@@ -86,7 +100,7 @@ def release_pending_notifications(event, message):
 
 def create_event(user, data):
     require_permission(user, "add_event")
-    event = Event(organizer=user, **{field: data[field] for field in EVENT_FIELDS})
+    event = Event(organizer_id=user.pk, **{field: data[field] for field in EVENT_FIELDS})
     event.full_clean()
     validate_future_start(event)
     event.save()

@@ -17,8 +17,27 @@ class EventDetails:
     category_name: str
 
 
+class IUserContext(Protocol):
+    """C1 supplies this context via Django's request.user."""
+
+    @property
+    def pk(self) -> int: ...
+
+    @property
+    def is_authenticated(self) -> bool: ...
+
+    def has_perm(self, perm: str) -> bool: ...
+
+
 class IEventQuery(Protocol):
     def get_event_details(self, event_id: int) -> EventDetails | None: ...
+
+    def list_published_events(
+        self,
+        category_id: int | None = None,
+        date_from: datetime | None = None,
+        date_to: datetime | None = None,
+    ) -> list[EventDetails]: ...
 
 
 class INotificationService(Protocol):

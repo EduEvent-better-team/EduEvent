@@ -20,3 +20,6 @@ Thumbs.db
 # Generated assets and uploaded files
 staticfiles/
 media/
+
+# Local project presentations
+/presentation/
