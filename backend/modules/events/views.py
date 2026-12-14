@@ -3,6 +3,7 @@ from django.contrib.auth.decorators import login_required, permission_required
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from django.db.models.deletion import ProtectedError
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
@@ -69,24 +70,30 @@ def event_edit(request, event_id):
 @permission_required("events.publish_event", raise_exception=True)
 @require_POST
 def event_publish(request, event_id):
-    event = get_object_or_404(Event, pk=event_id, organizer=request.user)
     try:
-        services.publish_event(request.user, event.pk)
+        services.publish_event(request.user, event_id)
+    except Event.DoesNotExist as error:
+        raise Http404 from error
     except ValidationError as error:
         messages.error(request, " ".join(error.messages))
     else:
         messages.success(request, "Event published.")
-    return redirect("events:event_detail", event_id=event.pk)
+    return redirect("events:event_detail", event_id=event_id)
 
 
 @login_required
 @permission_required("events.cancel_event", raise_exception=True)
 @require_POST
 def event_cancel(request, event_id):
-    event = get_object_or_404(Event, pk=event_id, organizer=request.user)
-    services.cancel_event(request.user, event.pk)
-    messages.success(request, "Event cancelled.")
-    return redirect("events:event_detail", event_id=event.pk)
+    try:
+        services.cancel_event(request.user, event_id)
+    except Event.DoesNotExist as error:
+        raise Http404 from error
+    except ValidationError as error:
+        messages.error(request, " ".join(error.messages))
+    else:
+        messages.success(request, "Event cancelled.")
+    return redirect("events:event_detail", event_id=event_id)
 
 
 @login_required
@@ -103,9 +110,13 @@ def category_list(request):
 def category_create(request):
     form = CategoryForm(request.POST if request.method == "POST" else None)
     if request.method == "POST" and form.is_valid():
-        form.save()
-        messages.success(request, "Category created.")
-        return redirect("events:category_list")
+        try:
+            services.create_category(request.user, form.cleaned_data)
+        except ValidationError as error:
+            form.add_error(None, error)
+        else:
+            messages.success(request, "Category created.")
+            return redirect("events:category_list")
     return render(request, "events/category_form.html", {"form": form})
 
 
@@ -116,9 +127,15 @@ def category_edit(request, category_id):
     category = get_object_or_404(Category, pk=category_id)
     form = CategoryForm(request.POST if request.method == "POST" else None, instance=category)
     if request.method == "POST" and form.is_valid():
-        form.save()
-        messages.success(request, "Category updated.")
-        return redirect("events:category_list")
+        try:
+            services.update_category(request.user, category_id, form.cleaned_data)
+        except Category.DoesNotExist as error:
+            raise Http404 from error
+        except ValidationError as error:
+            form.add_error(None, error)
+        else:
+            messages.success(request, "Category updated.")
+            return redirect("events:category_list")
     return render(request, "events/category_form.html", {"form": form, "category": category})
 
 
@@ -126,9 +143,10 @@ def category_edit(request, category_id):
 @permission_required("events.delete_category", raise_exception=True)
 @require_POST
 def category_delete(request, category_id):
-    category = get_object_or_404(Category, pk=category_id)
     try:
-        category.delete()
+        services.delete_category(request.user, category_id)
+    except Category.DoesNotExist as error:
+        raise Http404 from error
     except ProtectedError:
         messages.error(request, "A category used by an event cannot be deleted.")
     else:

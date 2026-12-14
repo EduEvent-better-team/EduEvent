@@ -69,7 +69,8 @@ class EventViewTests(TestCase):
         ):
             with self.subTest(name=name, method=method.__name__):
                 response = method(reverse(f"events:{name}", args=[self.event.pk]))
-                self.assertEqual(response.status_code, 404)
+                expected = 403 if name in ("event_publish", "event_cancel") else 404
+                self.assertEqual(response.status_code, expected)
         response = self.client.get(reverse("events:event_list"))
         self.assertNotContains(response, self.event.title)
 

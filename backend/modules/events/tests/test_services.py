@@ -9,7 +9,8 @@ from django.utils import timezone
 from backend.modules.events.models import Category, Event, Notification
 from backend.modules.events.services import (
     EventQuery, NotificationService, cancel_event, create_event,
-    notification_history, publish_event, update_event,
+    create_category, delete_category, notification_history, publish_event,
+    update_category, update_event,
 )
 from .helpers import create_event_record, create_organizer, event_data
 
@@ -100,6 +101,30 @@ class EventServiceTests(TestCase):
             publish_event(self.organizer, self.event.pk)
         with self.assertRaises(ValidationError):
             update_event(self.organizer, self.event.pk, event_data())
+
+    def test_cancelled_event_is_terminal(self):
+        cancel_event(self.organizer, self.event.pk)
+        with self.assertRaises(ValidationError):
+            cancel_event(self.organizer, self.event.pk)
+
+    def test_category_operations_require_dedicated_permissions(self):
+        user = get_user_model().objects.create_user(username="regular")
+        data = {"name": "New"}
+        with self.assertRaises(PermissionDenied):
+            create_category(user, data)
+        with self.assertRaises(PermissionDenied):
+            update_category(user, self.event.category_id, data)
+        with self.assertRaises(PermissionDenied):
+            delete_category(user, self.event.category_id)
+
+    def test_category_validation_also_applies_outside_forms(self):
+        category = create_category(self.organizer, {"name": " Talks "})
+        self.assertEqual(category.name, "Talks")
+        for name in ("  ", " Workshops "):
+            with self.assertRaises(ValidationError):
+                update_category(self.organizer, category.pk, {"name": name})
+        category.refresh_from_db()
+        self.assertEqual(category.name, "Talks")
 
     def test_past_event_cannot_be_published(self):
         Event.objects.filter(pk=self.event.pk).update(starts_at=timezone.now() - timedelta(days=1))

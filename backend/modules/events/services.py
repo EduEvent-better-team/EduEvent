@@ -1,9 +1,9 @@
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.utils import timezone
 
 from .interfaces import EventDetails, IEventQuery, INotificationService, IUserContext
-from .models import Event, Notification
+from .models import Category, Event, Notification
 
 
 EVENT_FIELDS = (
@@ -98,6 +98,7 @@ def release_pending_notifications(event, message):
     )
 
 
+@transaction.atomic
 def create_event(user, data):
     require_permission(user, "add_event")
     event = Event(organizer_id=user.pk, **{field: data[field] for field in EVENT_FIELDS})
@@ -145,11 +146,47 @@ def publish_event(user, event_id):
 @transaction.atomic
 def cancel_event(user, event_id):
     event = get_owned_event(user, event_id, "cancel_event")
+    if event.status == Event.Status.CANCELLED:
+        raise ValidationError("This event is already cancelled.")
+    was_published = event.status == Event.Status.PUBLISHED
     event.status = Event.Status.CANCELLED
     event.save(update_fields=["status"])
-    release_pending_notifications(event, f'Event cancelled: "{event.title}".')
+    if was_published:
+        release_pending_notifications(event, f'Event cancelled: "{event.title}".')
     return event
 
 
 def notification_history(user):
     return Notification.objects.filter(recipient=user, deliver_at__lte=timezone.now())
+
+
+def _save_category(category, data):
+    category.name = data["name"].strip()
+    category.full_clean()
+    try:
+        with transaction.atomic():
+            category.save()
+    except IntegrityError:
+        # Another administrator may have taken the name after full_clean().
+        category.validate_unique()
+        raise
+    return category
+
+
+@transaction.atomic
+def create_category(user, data):
+    require_permission(user, "add_category")
+    return _save_category(Category(), data)
+
+
+@transaction.atomic
+def update_category(user, category_id, data):
+    require_permission(user, "change_category")
+    category = Category.objects.select_for_update().get(pk=category_id)
+    return _save_category(category, data)
+
+
+@transaction.atomic
+def delete_category(user, category_id):
+    require_permission(user, "delete_category")
+    Category.objects.select_for_update().get(pk=category_id).delete()
