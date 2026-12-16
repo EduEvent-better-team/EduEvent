@@ -5,12 +5,11 @@ from django.core.paginator import Paginator
 from django.db.models.deletion import ProtectedError
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
-from django.utils import timezone
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from . import services
 from .forms import CategoryForm, EventForm
-from .models import Category, Event
+from .models import Category, Event, Notification
 
 
 @login_required
@@ -165,8 +164,8 @@ def notification_list(request):
 @login_required
 @require_POST
 def notification_read(request, notification_id):
-    notification = get_object_or_404(services.notification_history(request.user), pk=notification_id)
-    services.notification_history(request.user).filter(pk=notification.pk, read_at=None).update(
-        read_at=timezone.now()
-    )
+    try:
+        services.mark_notification_read(request.user, notification_id)
+    except Notification.DoesNotExist as error:
+        raise Http404 from error
     return redirect("events:notification_list")

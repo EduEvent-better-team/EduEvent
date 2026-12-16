@@ -47,8 +47,16 @@ class EventQuery(IEventQuery):
         )
 
 
+def _event_summary(event):
+    start = timezone.localtime(event.starts_at)
+    return f'"{event.title}" starts at {start:%Y-%m-%d %H:%M %Z} at {event.location}.'
+
+
 class NotificationService(INotificationService):
+    @transaction.atomic
     def create_notification(self, recipient_id, message, *, event_id=None, deliver_at=None):
+        if deliver_at is not None and timezone.is_naive(deliver_at):
+            raise ValidationError("Delivery time must include a time zone.")
         notification = Notification(
             recipient_id=recipient_id,
             event_id=event_id,
@@ -64,11 +72,13 @@ class NotificationService(INotificationService):
         event = Event.objects.select_for_update().get(pk=event_id)
         if event.status != Event.Status.PUBLISHED:
             raise ValidationError("Only published events can have reminders.")
+        if deliver_at is None or timezone.is_naive(deliver_at):
+            raise ValidationError("A reminder requires a time with a time zone.")
         if not timezone.now() < deliver_at < event.starts_at:
             raise ValidationError("A reminder must be scheduled before the event and in the future.")
         return self.create_notification(
             recipient_id,
-            f'Reminder: "{event.title}" starts at {event.starts_at.isoformat()} at {event.location}.',
+            f'Reminder: {_event_summary(event)}',
             event_id=event.pk,
             deliver_at=deliver_at,
         )
@@ -93,8 +103,9 @@ def validate_future_start(event):
 
 
 def release_pending_notifications(event, message):
-    Notification.objects.filter(event=event, deliver_at__gt=timezone.now()).update(
-        message=message, deliver_at=timezone.now()
+    now = timezone.now()
+    return Notification.objects.filter(event=event, deliver_at__gt=now).update(
+        message=message, deliver_at=now
     )
 
 
@@ -126,7 +137,7 @@ def update_event(user, event_id, data):
     if (previous_start, previous_location, previous_title) != (event.starts_at, event.location, event.title):
         release_pending_notifications(
             event,
-            f'Event updated: "{event.title}" starts at {event.starts_at.isoformat()} at {event.location}.',
+            f'Event updated: {_event_summary(event)}',
         )
     return event
 
@@ -156,8 +167,19 @@ def cancel_event(user, event_id):
     return event
 
 
-def notification_history(user):
-    return Notification.objects.filter(recipient=user, deliver_at__lte=timezone.now())
+def notification_history(user: IUserContext):
+    if not user.is_authenticated:
+        raise PermissionDenied
+    return Notification.objects.filter(recipient_id=user.pk, deliver_at__lte=timezone.now())
+
+
+@transaction.atomic
+def mark_notification_read(user, notification_id):
+    notification = notification_history(user).select_for_update().get(pk=notification_id)
+    if notification.read_at is None:
+        notification.read_at = timezone.now()
+        notification.save(update_fields=["read_at"])
+    return notification
 
 
 def _save_category(category, data):

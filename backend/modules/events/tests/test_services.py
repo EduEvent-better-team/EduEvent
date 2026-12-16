@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 
 from django.contrib.auth import get_user_model
 from django.core.exceptions import PermissionDenied, ValidationError
@@ -10,7 +10,7 @@ from backend.modules.events.models import Category, Event, Notification
 from backend.modules.events.services import (
     EventQuery, NotificationService, cancel_event, create_event,
     create_category, delete_category, notification_history, publish_event,
-    update_category, update_event,
+    mark_notification_read, update_category, update_event,
 )
 from .helpers import create_event_record, create_organizer, event_data
 
@@ -186,3 +186,24 @@ class NotificationServiceTests(TestCase):
         data["starts_at"] = self.event.starts_at + timedelta(days=2)
         update_event(self.user, self.event.pk, data)
         self.assertIn("Event updated", notification_history(self.user).get(pk=reminder_id).message)
+
+    def test_reminder_uses_warsaw_summer_time(self):
+        self.event.starts_at = datetime(2099, 7, 1, 12, tzinfo=UTC)
+        self.event.save()
+        pk = self.service.schedule_reminder(
+            self.user.pk, self.event.pk, self.event.starts_at - timedelta(hours=1)
+        )
+        self.assertIn("2099-07-01 14:00 CEST", Notification.objects.get(pk=pk).message)
+
+    def test_naive_reminder_is_rejected_without_writing(self):
+        with self.assertRaises(ValidationError):
+            self.service.schedule_reminder(self.user.pk, self.event.pk, datetime(2030, 1, 1))
+        self.assertFalse(Notification.objects.exists())
+
+    def test_only_recipient_can_mark_due_notice_read(self):
+        pk = self.service.create_notification(self.user.pk, "Hello")
+        with self.assertRaises(Notification.DoesNotExist):
+            mark_notification_read(create_organizer("another"), pk)
+        first = mark_notification_read(self.user, pk)
+        self.assertIsNotNone(first.read_at)
+        self.assertEqual(mark_notification_read(self.user, pk).read_at, first.read_at)

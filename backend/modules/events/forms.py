@@ -18,7 +18,7 @@ class EventForm(forms.ModelForm):
             "description": forms.Textarea(attrs={"rows": 6}),
         }
         help_texts = {
-            "starts_at": "Use the application's current time zone.",
+            "starts_at": "Enter the local time in Europe/Warsaw.",
             "participant_limit": "At least 1. The limit cannot be reduced after publication.",
         }
 
