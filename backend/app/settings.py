@@ -54,6 +54,7 @@ INSTALLED_APPS = [
     # Wspólne strony i szablony
     'backend.modules.core.apps.CoreConfig',
     'backend.modules.events.apps.EventsConfig',
+    "backend.modules.registrations.apps.RegistrationsConfig",
 ]
 
 MIDDLEWARE = [
@@ -95,6 +96,7 @@ ASGI_APPLICATION = 'backend.app.asgi.application'
 MIGRATION_MODULES = {
     "core": "database.migrations.core",
     "events": "database.migrations.events",
+    "registrations": "database.migrations.registrations",
 }
 
 FIXTURE_DIRS = [BASE_DIR / "database" / "demo-data"]
