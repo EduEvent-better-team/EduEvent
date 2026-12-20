@@ -1,0 +1,445 @@
+[
+  {
+    "model": "auth.user",
+    "pk": 9001,
+    "fields": {
+      "username": "demo_organiser",
+      "first_name": "Anna",
+      "last_name": "Kowalska",
+      "password": "!",
+      "is_active": true,
+      "date_joined": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 9002,
+    "fields": {
+      "username": "demo_lecturer",
+      "first_name": "",
+      "last_name": "",
+      "password": "!",
+      "is_active": true,
+      "date_joined": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "events.category",
+    "pk": 9001,
+    "fields": {
+      "name": "Demo Workshops"
+    }
+  },
+  {
+    "model": "events.category",
+    "pk": 9002,
+    "fields": {
+      "name": "Demo Lectures"
+    }
+  },
+  {
+    "model": "events.event",
+    "pk": 9001,
+    "fields": {
+      "organizer": 9002,
+      "title": "Python workshop #1",
+      "description": "A workshop about Python. Bring your laptop and questions.",
+      "starts_at": "2027-03-01T09:00:00Z",
+      "location": "Hall A",
+      "presenter": "Dr Jan Nowak",
+      "participant_limit": 10,
+      "category": 9001,
+      "status": "published"
+    }
+  },
+  {
+    "model": "events.event",
+    "pk": 9002,
+    "fields": {
+      "organizer": 9001,
+      "title": "Django lecture #2",
+      "description": "A lecture about Django. Bring your laptop and questions.",
+      "starts_at": "2027-03-03T11:00:00Z",
+      "location": "Room 101",
+      "presenter": "Prof. Ewa Zielińska",
+      "participant_limit": 25,
+      "category": 9002,
+      "status": "published"
+    }
+  },
+  {
+    "model": "events.event",
+    "pk": 9003,
+    "fields": {
+      "organizer": 9001,
+      "title": "SQL workshop #3",
+      "description": "A workshop about SQL. Bring your laptop and questions.",
+      "starts_at": "2027-03-05T13:00:00Z",
+      "location": "Room 204",
+      "presenter": "Grace Hopper",
+      "participant_limit": 40,
+      "category": 9001,
+      "status": "published"
+    }
+  },
+  {
+    "model": "events.event",
+    "pk": 9004,
+    "fields": {
+      "organizer": 9002,
+      "title": "Git lecture #4",
+      "description": "A lecture about Git. Bring your laptop and questions.",
+      "starts_at": "2027-03-07T15:00:00Z",
+      "location": "Library",
+      "presenter": "Linus Lee",
+      "participant_limit": 5,
+      "category": 9002,
+      "status": "published"
+    }
+  },
+  {
+    "model": "events.event",
+    "pk": 9005,
+    "fields": {
+      "organizer": 9001,
+      "title": "Testing workshop #5",
+      "description": "A workshop about Testing. Bring your laptop and questions.",
+      "starts_at": "2027-03-09T09:00:00Z",
+      "location": "Online",
+      "presenter": "Dr Jan Nowak",
+      "participant_limit": 10,
+      "category": 9001,
+      "status": "published"
+    }
+  },
+  {
+    "model": "events.event",
+    "pk": 9006,
+    "fields": {
+      "organizer": 9001,
+      "title": "UML lecture #6",
+      "description": "A lecture about UML. Bring your laptop and questions.",
+      "starts_at": "2027-03-11T11:00:00Z",
+      "location": "Hall A",
+      "presenter": "Prof. Ewa Zielińska",
+      "participant_limit": 25,
+      "category": 9002,
+      "status": "published"
+    }
+  },
+  {
+    "model": "events.event",
+    "pk": 9007,
+    "fields": {
+      "organizer": 9002,
+      "title": "Docker workshop #7",
+      "description": "A workshop about Docker. Bring your laptop and questions.",
+      "starts_at": "2027-03-13T13:00:00Z",
+      "location": "Room 101",
+      "presenter": "Grace Hopper",
+      "participant_limit": 40,
+      "category": 9001,
+      "status": "published"
+    }
+  },
+  {
+    "model": "events.event",
+    "pk": 9008,
+    "fields": {
+      "organizer": 9001,
+      "title": "Security lecture #8",
+      "description": "A lecture about Security. Bring your laptop and questions.",
+      "starts_at": "2027-03-15T15:00:00Z",
+      "location": "Room 204",
+      "presenter": "Linus Lee",
+      "participant_limit": 5,
+      "category": 9002,
+      "status": "published"
+    }
+  },
+  {
+    "model": "events.event",
+    "pk": 9009,
+    "fields": {
+      "organizer": 9001,
+      "title": "Algorithms workshop #9",
+      "description": "A workshop about Algorithms. Bring your laptop and questions.",
+      "starts_at": "2027-03-17T09:00:00Z",
+      "location": "Library",
+      "presenter": "Dr Jan Nowak",
+      "participant_limit": 10,
+      "category": 9001,
+      "status": "published"
+    }
+  },
+  {
+    "model": "events.event",
+    "pk": 9010,
+    "fields": {
+      "organizer": 9002,
+      "title": "Networks lecture #10",
+      "description": "A lecture about Networks. Bring your laptop and questions.",
+      "starts_at": "2027-03-19T11:00:00Z",
+      "location": "Online",
+      "presenter": "Prof. Ewa Zielińska",
+      "participant_limit": 25,
+      "category": 9002,
+      "status": "published"
+    }
+  },
+  {
+    "model": "events.event",
+    "pk": 9011,
+    "fields": {
+      "organizer": 9001,
+      "title": "Statistics workshop #11",
+      "description": "A workshop about Statistics. Bring your laptop and questions.",
+      "starts_at": "2027-03-21T13:00:00Z",
+      "location": "Hall A",
+      "presenter": "Grace Hopper",
+      "participant_limit": 40,
+      "category": 9001,
+      "status": "published"
+    }
+  },
+  {
+    "model": "events.event",
+    "pk": 9012,
+    "fields": {
+      "organizer": 9001,
+      "title": "Machine learning lecture #12",
+      "description": "A lecture about Machine learning. Bring your laptop and questions.",
+      "starts_at": "2027-03-23T15:00:00Z",
+      "location": "Room 101",
+      "presenter": "Linus Lee",
+      "participant_limit": 5,
+      "category": 9002,
+      "status": "published"
+    }
+  },
+  {
+    "model": "events.event",
+    "pk": 9013,
+    "fields": {
+      "organizer": 9002,
+      "title": "Ethics in IT workshop #13",
+      "description": "A workshop about Ethics in IT. Bring your laptop and questions.",
+      "starts_at": "2027-03-25T09:00:00Z",
+      "location": "Room 204",
+      "presenter": "Dr Jan Nowak",
+      "participant_limit": 10,
+      "category": 9001,
+      "status": "published"
+    }
+  },
+  {
+    "model": "events.event",
+    "pk": 9014,
+    "fields": {
+      "organizer": 9001,
+      "title": "Python lecture #14",
+      "description": "A lecture about Python. Bring your laptop and questions.",
+      "starts_at": "2027-03-27T11:00:00Z",
+      "location": "Library",
+      "presenter": "Prof. Ewa Zielińska",
+      "participant_limit": 25,
+      "category": 9002,
+      "status": "published"
+    }
+  },
+  {
+    "model": "events.event",
+    "pk": 9015,
+    "fields": {
+      "organizer": 9001,
+      "title": "Django workshop #15",
+      "description": "A workshop about Django. Bring your laptop and questions.",
+      "starts_at": "2027-03-29T13:00:00Z",
+      "location": "Online",
+      "presenter": "Grace Hopper",
+      "participant_limit": 40,
+      "category": 9001,
+      "status": "published"
+    }
+  },
+  {
+    "model": "events.event",
+    "pk": 9016,
+    "fields": {
+      "organizer": 9002,
+      "title": "SQL lecture #16",
+      "description": "A lecture about SQL. Bring your laptop and questions.",
+      "starts_at": "2027-03-31T15:00:00Z",
+      "location": "Hall A",
+      "presenter": "Linus Lee",
+      "participant_limit": 5,
+      "category": 9002,
+      "status": "published"
+    }
+  },
+  {
+    "model": "events.event",
+    "pk": 9017,
+    "fields": {
+      "organizer": 9001,
+      "title": "Git workshop #17",
+      "description": "A workshop about Git. Bring your laptop and questions.",
+      "starts_at": "2027-04-02T09:00:00Z",
+      "location": "Room 101",
+      "presenter": "Dr Jan Nowak",
+      "participant_limit": 10,
+      "category": 9001,
+      "status": "published"
+    }
+  },
+  {
+    "model": "events.event",
+    "pk": 9018,
+    "fields": {
+      "organizer": 9001,
+      "title": "Testing lecture #18",
+      "description": "A lecture about Testing. Bring your laptop and questions.",
+      "starts_at": "2027-04-04T11:00:00Z",
+      "location": "Room 204",
+      "presenter": "Prof. Ewa Zielińska",
+      "participant_limit": 25,
+      "category": 9002,
+      "status": "published"
+    }
+  },
+  {
+    "model": "events.event",
+    "pk": 9019,
+    "fields": {
+      "organizer": 9002,
+      "title": "UML workshop #19",
+      "description": "A workshop about UML. Bring your laptop and questions.",
+      "starts_at": "2027-04-06T13:00:00Z",
+      "location": "Library",
+      "presenter": "Grace Hopper",
+      "participant_limit": 40,
+      "category": 9001,
+      "status": "published"
+    }
+  },
+  {
+    "model": "events.event",
+    "pk": 9020,
+    "fields": {
+      "organizer": 9001,
+      "title": "Docker lecture #20",
+      "description": "A lecture about Docker. Bring your laptop and questions.",
+      "starts_at": "2027-04-08T15:00:00Z",
+      "location": "Online",
+      "presenter": "Linus Lee",
+      "participant_limit": 5,
+      "category": 9002,
+      "status": "published"
+    }
+  },
+  {
+    "model": "events.event",
+    "pk": 9021,
+    "fields": {
+      "organizer": 9001,
+      "title": "Security workshop #21",
+      "description": "A workshop about Security. Bring your laptop and questions.",
+      "starts_at": "2027-04-10T09:00:00Z",
+      "location": "Hall A",
+      "presenter": "Dr Jan Nowak",
+      "participant_limit": 10,
+      "category": 9001,
+      "status": "published"
+    }
+  },
+  {
+    "model": "events.event",
+    "pk": 9022,
+    "fields": {
+      "organizer": 9002,
+      "title": "Algorithms lecture #22",
+      "description": "A lecture about Algorithms. Bring your laptop and questions.",
+      "starts_at": "2027-04-12T11:00:00Z",
+      "location": "Room 101",
+      "presenter": "Prof. Ewa Zielińska",
+      "participant_limit": 25,
+      "category": 9002,
+      "status": "published"
+    }
+  },
+  {
+    "model": "events.event",
+    "pk": 9023,
+    "fields": {
+      "organizer": 9001,
+      "title": "Networks workshop #23",
+      "description": "A workshop about Networks. Bring your laptop and questions.",
+      "starts_at": "2027-04-14T13:00:00Z",
+      "location": "Room 204",
+      "presenter": "Grace Hopper",
+      "participant_limit": 40,
+      "category": 9001,
+      "status": "published"
+    }
+  },
+  {
+    "model": "events.event",
+    "pk": 9024,
+    "fields": {
+      "organizer": 9001,
+      "title": "Statistics lecture #24",
+      "description": "A lecture about Statistics. Bring your laptop and questions.",
+      "starts_at": "2027-04-16T15:00:00Z",
+      "location": "Library",
+      "presenter": "Linus Lee",
+      "participant_limit": 5,
+      "category": 9002,
+      "status": "published"
+    }
+  },
+  {
+    "model": "events.event",
+    "pk": 9025,
+    "fields": {
+      "organizer": 9002,
+      "title": "Machine learning workshop #25",
+      "description": "A workshop about Machine learning. Bring your laptop and questions.",
+      "starts_at": "2027-04-18T09:00:00Z",
+      "location": "Online",
+      "presenter": "Dr Jan Nowak",
+      "participant_limit": 10,
+      "category": 9001,
+      "status": "published"
+    }
+  },
+  {
+    "model": "events.event",
+    "pk": 9026,
+    "fields": {
+      "organizer": 9001,
+      "title": "Draft: Rust workshop (not public)",
+      "description": "Must never appear in the catalogue.",
+      "starts_at": "2027-03-05T10:00:00Z",
+      "location": "Hall A",
+      "presenter": "Dr Jan Nowak",
+      "participant_limit": 10,
+      "category": 9001,
+      "status": "draft"
+    }
+  },
+  {
+    "model": "events.event",
+    "pk": 9027,
+    "fields": {
+      "organizer": 9001,
+      "title": "Cancelled: Kotlin lecture",
+      "description": "Must never appear in the catalogue.",
+      "starts_at": "2027-03-05T10:00:00Z",
+      "location": "Hall A",
+      "presenter": "Dr Jan Nowak",
+      "participant_limit": 10,
+      "category": 9001,
+      "status": "cancelled"
+    }
+  }
+]

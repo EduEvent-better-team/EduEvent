@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load static tz %}
+{% block title %}{{ event.title }} — EduEvent{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'catalogue/catalogue.css' %}">{% endblock %}
+{% block content %}
+<article class="catalogue" aria-labelledby="event-title">
+    <p><a href="{% url 'catalogue:event_list' %}" class="text-decoration-none"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Back to catalogue</a></p>
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
+            <span class="badge text-bg-light border mb-2">{{ event.category_name }}</span>
+            <h1 id="event-title" class="h3 catalogue-title">{{ event.title }}</h1>
+            <div class="row g-4 mt-1">
+                <div class="col-12 col-lg-8">
+                    <h2 class="h6 text-uppercase text-muted">About this event</h2>
+                    <div class="catalogue-description">{{ event.description|linebreaks }}</div>
+                </div>
+                <div class="col-12 col-lg-4">
+                    <dl class="mb-3">
+                        <dt>Starts</dt>
+                        <dd><time datetime="{{ event.starts_at|date:'c' }}">{{ event.starts_at|timezone:"Europe/Warsaw"|date:"l, j F Y, H:i" }}</time></dd>
+                        {% if event.ends_at %}
+                        <dt>Ends</dt>
+                        <dd><time datetime="{{ event.ends_at|date:'c' }}">{{ event.ends_at|timezone:"Europe/Warsaw"|date:"l, j F Y, H:i" }}</time></dd>
+                        {% endif %}
+                        <dt>Place</dt><dd>{{ event.place }}</dd>
+                        <dt>Presenter</dt><dd>{{ event.presenter }}</dd>
+                        <dt>Organiser</dt><dd>{{ event.organiser_name }}</dd>
+                        <dt>Category</dt><dd>{{ event.category_name }}</dd>
+                        <dt>Seats</dt>
+                        <dd>
+                            {% if event.is_full %}<span class="badge text-bg-danger">Full</span>{% else %}<span class="badge text-bg-success">{{ event.free_seats }} free</span>{% endif %}
+                            <span class="text-muted">of {{ event.capacity }}</span>
+                        </dd>
+                    </dl>
+                    {% if signed_in %}
+                        {% if register_url %}
+                        <form method="post" action="{{ register_url }}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-edu-accent w-100">{% if event.is_full %}Join the waiting list{% else %}Register{% endif %}</button>
+                        </form>
+                        {% else %}
+                        <button type="button" class="btn btn-secondary w-100" disabled aria-disabled="true">Registration coming soon</button>
+                        {% endif %}
+                    {% else %}
+                        <a href="{{ login_url }}" class="btn btn-edu-primary w-100">Log in to register</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</article>
+{% endblock %}
