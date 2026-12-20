@@ -1,0 +1,11 @@
+{% load static %}
+<link rel="stylesheet" href="{% static 'registrations/registrations.css' %}">
+<nav class="registrations-navigation" aria-label="Registrations">
+    <a href="{% url 'registrations:registration_list' %}">My registrations</a>
+    <a href="{% url 'events:notification_list' %}">Notifications</a>
+</nav>
+{% if messages %}
+<ul class="registrations-messages" aria-live="polite">
+    {% for message in messages %}<li class="{{ message.tags }}">{{ message }}</li>{% endfor %}
+</ul>
+{% endif %}

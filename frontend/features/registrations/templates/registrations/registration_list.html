@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}My registrations — EduEvent{% endblock %}
+{% block content %}
+<section class="registrations-panel">
+    {% include "registrations/_navigation.html" %}
+    <h2>My registrations</h2>
+    <div class="registrations-table">
+        <table>
+            <caption>Your event registrations and waiting list entries</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Event</th>
+                    <th scope="col">Starts</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Registered</th>
+                    <th scope="col">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for reg in page_obj %}
+                <tr>
+                    <td>{{ reg.event.title }}</td>
+                    <td>{{ reg.event.starts_at|date:"Y-m-d H:i T" }}</td>
+                    <td>{{ reg.get_status_display }}</td>
+                    <td>{{ reg.registered_at|date:"Y-m-d H:i T" }}</td>
+                    <td>
+                        {% if reg.status != "cancelled" %}
+                        <form method="post" action="{% url 'registrations:cancel' reg.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="registrations-danger">Cancel</button>
+                        </form>
+                        {% else %}
+                        <span>—</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5">You have not registered for any events yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include "registrations/_pagination.html" %}
+</section>
+{% endblock %}

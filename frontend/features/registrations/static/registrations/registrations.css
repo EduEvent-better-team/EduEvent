@@ -1,0 +1,31 @@
+.registrations-panel {
+    max-width: 64rem;
+    margin: 2rem auto;
+    padding: 1rem;
+    color: #172536;
+    font-family: system-ui, sans-serif;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.registrations-panel a { color: #174e96; }
+.registrations-navigation, .registrations-pagination { display: flex; flex-wrap: wrap; gap: 1rem; }
+.registrations-navigation { padding-bottom: 1rem; border-bottom: 1px solid #cbd5e1; }
+.registrations-panel form { margin: 0; }
+.registrations-panel button {
+    padding: 0.55rem 0.9rem;
+    color: #fff;
+    background: #174e96;
+    border: 0;
+    border-radius: 0.25rem;
+    font: inherit;
+    cursor: pointer;
+}
+.registrations-panel button.registrations-danger { background: #9b2929; }
+.registrations-panel :focus-visible { outline: 3px solid #b45309; outline-offset: 3px; }
+.registrations-messages .error { color: #9b2929; }
+.registrations-messages .success { color: #166534; }
+.registrations-table { overflow-x: auto; }
+.registrations-panel table { width: 100%; border-collapse: collapse; }
+.registrations-panel th, .registrations-panel td { text-align: left; padding: 0.75rem; border-bottom: 1px solid #cbd5e1; }
+.registrations-panel caption { text-align: left; margin-bottom: 0.5rem; }
