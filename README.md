@@ -8,7 +8,9 @@ The project uses Django 5.2, PostgreSQL 17 and HTML templates. It includes the `
 
 The Group 3 events module provides organiser event management, categories, participant limits, and in-app notifications and reminders. See [Events and communication](docs/events.md) for its interfaces, permissions, routes and setup.
 
-User-facing account screens, registration, the participant catalogue, attendance, reports and the calendar are not implemented yet.
+The Group 2 accounts module provides registration, e-mail login, profiles, the roles Participant, Organiser and Administrator, user administration and basic settings. See [Accounts and permissions](docs/accounts.md) for roles, permissions, the user context, routes and setup.
+
+The participant catalogue, event registration, attendance, reports and the calendar are not implemented yet.
 
 ## Local setup on Windows
 
