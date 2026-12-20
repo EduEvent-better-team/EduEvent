@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Settings | EduEvent{% endblock %}
+{% block content %}
+{% include "accounts/_account_nav.html" with active="settings" %}
+<div class="row">
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h4 mb-3">Application settings</h1>
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% include "accounts/_form_fields.html" %}
+                    <button type="submit" class="btn btn-edu-primary">Save settings</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -131,17 +131,21 @@
                         <div class="dropdown">
                             <button class="btn btn-outline-secondary dropdown-toggle d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                                 <i class="bi bi-person-circle"></i>
-                                <span>{{ user.username }}</span>
+                                <span>{{ user_context.display_name|default:user.username }}</span>
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end">
-                                <li><a class="dropdown-item" href="#">Profile Settings</a></li>
+                                <li><a class="dropdown-item" href="{% url 'accounts:profile' %}">Profile Settings</a></li>
                                 <li><a class="dropdown-item" href="#">Participation History</a></li>
+                                {% if user_context.is_administrator %}
+                                <li><a class="dropdown-item" href="{% url 'accounts:user_list' %}">User Accounts</a></li>
+                                <li><a class="dropdown-item" href="{% url 'accounts:settings' %}">Application Settings</a></li>
+                                {% endif %}
                                 {% if user.is_staff %}
                                 <li><a class="dropdown-item text-danger" href="/admin/">Admin Panel</a></li>
                                 {% endif %}
                                 <li><hr class="dropdown-divider"></li>
                                 <li>
-                                    <form method="post" action="#">
+                                    <form method="post" action="{% url 'accounts:logout' %}">
                                         {% csrf_token %}
                                         <button type="submit" class="dropdown-item">Log out</button>
                                     </form>
@@ -150,8 +154,8 @@
                         </div>
                     {% else %}
                         <!-- Gość (Guest) -->
-                        <a href="#" class="btn btn-outline-secondary">Log in</a>
-                        <a href="#" class="btn btn-edu-accent">Register</a>
+                        <a href="{% url 'accounts:login' %}" class="btn btn-outline-secondary">Log in</a>
+                        <a href="{% url 'accounts:register' %}" class="btn btn-edu-accent">Register</a>
                     {% endif %}
                 </div>
             </div>

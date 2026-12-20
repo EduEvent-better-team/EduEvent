@@ -1,0 +1,3 @@
+/* C1 Accounts: kolory zgodne z base.html */
+.accounts-nav .nav-link { color: var(--edu-navy); }
+.accounts-nav .nav-link.active { background-color: var(--edu-navy); color: #fff; }
