@@ -1,0 +1,8 @@
+from django.apps import AppConfig
+
+
+class CatalogueConfig(AppConfig):
+    default_auto_field = "django.db.models.BigAutoField"
+    name = "backend.modules.catalogue"
+    label = "catalogue"
+    verbose_name = "Event catalogue"
