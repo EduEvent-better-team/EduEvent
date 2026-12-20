@@ -1,0 +1,13 @@
+<div class="{{ col }}">
+    <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+    {% if select %}
+    <select name="{{ field.html_name }}" id="{{ field.id_for_label }}" class="form-select{% if field.errors %} is-invalid{% endif %}"{% if field.errors %} aria-invalid="true" aria-describedby="{{ field.html_name }}-error"{% endif %}>
+        {% for value, label in field.field.choices %}
+        <option value="{{ value }}"{% if value|stringformat:"s" == field.value|default_if_none:""|stringformat:"s" %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+    </select>
+    {% else %}
+    {{ field.as_widget }}
+    {% endif %}
+    {% if field.errors %}<div id="{{ field.html_name }}-error" class="invalid-feedback d-block">{{ field.errors|join:" " }}</div>{% endif %}
+</div>

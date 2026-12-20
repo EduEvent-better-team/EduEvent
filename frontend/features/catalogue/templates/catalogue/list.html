@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Event catalogue — EduEvent{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'catalogue/catalogue.css' %}">{% endblock %}
+{% block content %}
+<section class="catalogue" aria-labelledby="catalogue-heading">
+    <h1 id="catalogue-heading" class="h3 mb-3">Event catalogue</h1>
+
+    <form method="get" action="{% url 'catalogue:event_list' %}" class="card card-body mb-4 shadow-sm" role="search" aria-label="Search and filter events" novalidate>
+        {% if form.non_field_errors %}
+        <div class="alert alert-danger" role="alert">{{ form.non_field_errors|join:" " }}</div>
+        {% endif %}
+        <div class="row g-3">
+            <div class="col-12 col-lg-6">
+                <label for="{{ form.keywords.id_for_label }}" class="form-label">Keywords</label>
+                <input type="search" name="{{ form.keywords.html_name }}" id="{{ form.keywords.id_for_label }}" value="{{ form.keywords.value|default_if_none:'' }}" maxlength="200" placeholder="Title, description or presenter" class="form-control{% if form.keywords.errors %} is-invalid{% endif %}"{% if form.keywords.errors %} aria-invalid="true" aria-describedby="keywords-error"{% endif %}>
+                {% if form.keywords.errors %}<div id="keywords-error" class="invalid-feedback">{{ form.keywords.errors|join:" " }}</div>{% endif %}
+            </div>
+            {% include "catalogue/_field.html" with field=form.date_from col="col-6 col-lg-3" %}
+            {% include "catalogue/_field.html" with field=form.date_to col="col-6 col-lg-3" %}
+            {% include "catalogue/_field.html" with field=form.category col="col-12 col-md-4" select=True %}
+            {% include "catalogue/_field.html" with field=form.organiser col="col-12 col-md-4" %}
+            {% include "catalogue/_field.html" with field=form.place col="col-12 col-md-4" %}
+            <div class="col-12 col-md-6 d-flex align-items-end">
+                <div class="form-check">
+                    <input type="checkbox" name="{{ form.only_available.html_name }}" id="{{ form.only_available.id_for_label }}" class="form-check-input"{% if form.only_available.value %} checked{% endif %}>
+                    <label for="{{ form.only_available.id_for_label }}" class="form-check-label">{{ form.only_available.label }}</label>
+                </div>
+            </div>
+            {% include "catalogue/_field.html" with field=form.sort_by col="col-12 col-md-6" select=True %}
+        </div>
+        <div class="d-flex gap-2 mt-3">
+            <button type="submit" class="btn btn-edu-primary"><i class="bi bi-search me-1" aria-hidden="true"></i>Search</button>
+            <a href="{% url 'catalogue:event_list' %}" class="btn btn-outline-secondary">Clear filters</a>
+        </div>
+    </form>
+
+    {% if page is None %}
+        <div class="alert alert-warning" role="alert">Please correct the highlighted filters and search again.</div>
+    {% else %}
+        <p class="text-muted" aria-live="polite">
+            {% if page.total_count == 1 %}1 event found{% else %}{{ page.total_count }} events found{% endif %}
+        </p>
+        {% if page.items %}
+        <ul class="list-unstyled row g-3" aria-label="Events">
+            {% for event in page.items %}
+            <li class="col-12 col-md-6 col-xl-4">{% include "catalogue/_event_card.html" %}</li>
+            {% endfor %}
+        </ul>
+        {% include "catalogue/_pagination.html" %}
+        {% else %}
+        <div class="text-center py-5 text-muted catalogue-empty">
+            <i class="bi bi-calendar-x fs-1 d-block mb-2" aria-hidden="true"></i>
+            <p class="mb-1">No events match your criteria.</p>
+            <p><a href="{% url 'catalogue:event_list' %}">Clear filters</a> to see all published events.</p>
+        </div>
+        {% endif %}
+    {% endif %}
+</section>
+{% endblock %}

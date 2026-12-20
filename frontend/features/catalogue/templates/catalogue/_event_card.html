@@ -1,0 +1,21 @@
+{% load tz %}
+<article class="card h-100 shadow-sm catalogue-card" aria-labelledby="event-{{ event.event_id }}-title">
+    <div class="card-body d-flex flex-column">
+        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+            <span class="badge text-bg-light border">{{ event.category_name }}</span>
+            {% if event.is_full %}
+            <span class="badge text-bg-danger">Full</span>
+            {% else %}
+            <span class="badge text-bg-success">{{ event.free_seats }} free seat{{ event.free_seats|pluralize }}</span>
+            {% endif %}
+        </div>
+        <h2 id="event-{{ event.event_id }}-title" class="h5 card-title">
+            <a href="{% url 'catalogue:event_detail' event.event_id %}" class="stretched-link text-decoration-none catalogue-title">{{ event.title }}</a>
+        </h2>
+        <ul class="list-unstyled small text-muted mb-0 mt-auto">
+            <li><i class="bi bi-clock me-1" aria-hidden="true"></i><span class="visually-hidden">Starts: </span><time datetime="{{ event.starts_at|date:'c' }}">{{ event.starts_at|timezone:"Europe/Warsaw"|date:"D, j M Y, H:i" }}</time></li>
+            <li><i class="bi bi-geo-alt me-1" aria-hidden="true"></i><span class="visually-hidden">Place: </span>{{ event.place }}</li>
+            <li><i class="bi bi-person me-1" aria-hidden="true"></i><span class="visually-hidden">Organiser: </span>{{ event.organiser_name }}</li>
+        </ul>
+    </div>
+</article>

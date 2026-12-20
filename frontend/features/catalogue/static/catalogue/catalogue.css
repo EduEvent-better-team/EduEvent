@@ -1,0 +1,6 @@
+/* C4 Catalogue — tylko drobne uzupełnienia Bootstrapa. */
+.catalogue { overflow-wrap: anywhere; }
+.catalogue-title { color: var(--edu-navy, #1e2278); }
+.catalogue-card:focus-within { outline: 3px solid var(--edu-coral, #ff4d5a); outline-offset: 2px; }
+.catalogue-card .card-title a:hover { text-decoration: underline !important; }
+.catalogue-empty .bi { color: var(--edu-navy, #1e2278); }
