@@ -23,4 +23,5 @@ urlpatterns = [
     path("", include("backend.modules.core.urls")),
     path("events/", include("backend.modules.events.urls")),
     path("registrations/", include("backend.modules.registrations.urls")),
+    path("participation/", include("backend.modules.participation.urls")),
 ]

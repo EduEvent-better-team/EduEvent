@@ -84,7 +84,7 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link fw-medium" href="#">
+                        <a class="nav-link fw-medium" href="{% url 'participation:calendar' %}">
                             <i class="bi bi-calendar3 me-1"></i>Calendar
                         </a>
                     </li>
@@ -92,7 +92,7 @@
                     <!-- Sekcja dla zalogowanego Uczestnika (C3 & C5) -->
                     {% if user.is_authenticated %}
                     <li class="nav-item">
-                        <a class="nav-link fw-medium" href="#">
+                        <a class="nav-link fw-medium" href="{% url 'registrations:registration_list' %}">
                             <i class="bi bi-ticket-perforated me-1"></i>My Registrations
                         </a>
                     </li>
@@ -106,9 +106,9 @@
                         </a>
                         <ul class="dropdown-menu">
                             <li><a class="dropdown-item" href="#"><i class="bi bi-plus-circle me-2"></i>Create Event</a></li>
-                            <li><a class="dropdown-item" href="#"><i class="bi bi-list-check me-2"></i>My Events & Attendance</a></li>
+                            <li><a class="dropdown-item" href="{% url 'participation:attendance_events' %}"><i class="bi bi-list-check me-2"></i>My Events & Attendance</a></li>
                             <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item" href="#"><i class="bi bi-bar-chart-line me-2"></i>Reports & CSV</a></li>
+                            <li><a class="dropdown-item" href="{% url 'participation:report_list' %}"><i class="bi bi-bar-chart-line me-2"></i>Reports & CSV</a></li>
                         </ul>
                     </li>
                     {% endif %}
@@ -135,7 +135,7 @@
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end">
                                 <li><a class="dropdown-item" href="#">Profile Settings</a></li>
-                                <li><a class="dropdown-item" href="#">Participation History</a></li>
+                                <li><a class="dropdown-item" href="{% url 'participation:history' %}">Participation History</a></li>
                                 {% if user.is_staff %}
                                 <li><a class="dropdown-item text-danger" href="/admin/">Admin Panel</a></li>
                                 {% endif %}
