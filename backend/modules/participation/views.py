@@ -72,7 +72,14 @@ def history(request):
     return render(
         request,
         "participation/history.html",
-        {"upcoming": upcoming, "past": past},
+        {
+            "upcoming": upcoming,
+            "past": past,
+            "history_sections": (
+                ("Upcoming events", upcoming, "You have no upcoming registered events."),
+                ("Past events", past, "You have no past registered events."),
+            ),
+        },
     )
 
 
@@ -157,22 +164,17 @@ def attendance_csv(request, event_id):
     except Event.DoesNotExist as error:
         raise Http404 from error
 
-    rows = [("Participant ID", "Participant", "Username", "Attendance status", "Updated at")]
-    for entry in entries:
-        updated_at = (
+    rows = [("Participant ID", "Participant", "Username", "Attendance status", "Updated at")] + [
+        (
+            entry.participant_id,
+            entry.participant_name,
+            entry.participant_username,
+            entry.status,
             timezone.localtime(entry.updated_at).strftime("%Y-%m-%d %H:%M:%S %Z")
-            if entry.updated_at
-            else ""
+            if entry.updated_at else "",
         )
-        rows.append(
-            (
-                entry.participant_id,
-                entry.participant_name,
-                entry.participant_username,
-                entry.status,
-                updated_at,
-            )
-        )
+        for entry in entries
+    ]
     return _csv_response(rows, f"attendance-{event_id}.csv")
 
 
@@ -180,48 +182,21 @@ def attendance_csv(request, event_id):
 @require_GET
 def report_csv(request):
     report = ParticipationReportQuery().get_report(request.user)
-    rows = [
+    rows = [(
+        "Report type", "Event ID", "Event", "Category", "Confirmed registrations",
+        "Attended (present + late)", "No-shows (absent)", "Excused",
+        "No-show denominator", "No-show rate",
+    )] + [
         (
-            "Report type",
-            "Event ID",
-            "Event",
-            "Category",
-            "Confirmed registrations",
-            "Attended (present + late)",
-            "No-shows (absent)",
-            "Excused",
-            "No-show denominator",
-            "No-show rate",
+            kind, summary.event_id or "", summary.event_title, summary.category_name,
+            summary.registered_count, summary.attended_count, summary.no_show_count,
+            summary.excused_count, summary.recorded_response_count,
+            f"{summary.no_show_rate:.2%}",
         )
+        for kind, summaries in (
+            ("Event", report["event_summaries"]),
+            ("Category", report["category_summaries"]),
+        )
+        for summary in summaries
     ]
-    for summary in report["event_summaries"]:
-        rows.append(
-            (
-                "Event",
-                summary.event_id,
-                summary.event_title,
-                summary.category_name,
-                summary.registered_count,
-                summary.attended_count,
-                summary.no_show_count,
-                summary.excused_count,
-                summary.recorded_response_count,
-                f"{summary.no_show_rate:.2%}",
-            )
-        )
-    for summary in report["category_summaries"]:
-        rows.append(
-            (
-                "Category",
-                "",
-                summary.event_title,
-                summary.category_name,
-                summary.registered_count,
-                summary.attended_count,
-                summary.no_show_count,
-                summary.excused_count,
-                summary.recorded_response_count,
-                f"{summary.no_show_rate:.2%}",
-            )
-        )
     return _csv_response(rows, "participation-report.csv")
