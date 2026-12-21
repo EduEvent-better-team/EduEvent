@@ -55,6 +55,7 @@ INSTALLED_APPS = [
     'backend.modules.core.apps.CoreConfig',
     'backend.modules.events.apps.EventsConfig',
     "backend.modules.registrations.apps.RegistrationsConfig",
+    'backend.modules.catalogue.apps.CatalogueConfig',
 ]
 
 MIDDLEWARE = [
