@@ -30,6 +30,32 @@ Open http://127.0.0.1:8000/ in your browser. Stop the server with Ctrl+C.
 
 The development setup uses PostgreSQL 17. Each contributor has their own database in Docker. Django reads connection settings from `.env`; only the `.env.example` template is shared. Keep your existing `.env`; the setup command only creates it when it is missing. Database data is stored in a persistent Docker volume. Stop the database with `docker compose stop db` and start it again with `docker compose up -d --wait db`. To start Django again, run the final `runserver` command above.
 
+## Shared PostgreSQL database on Neon
+
+Run this setup from the `integration` branch. In the Neon console, select the
+shared branch and database, then choose a direct connection. In your local
+`.env`, set `DB_HOST` to that hostname and copy the matching `DB_NAME`,
+`DB_USER` and `DB_PASSWORD`. Set `DB_PORT=5432`.
+
+Enable the `PGSSLMODE`, `PGSSLROOTCERT` and `PGCHANNELBINDING` settings from
+`.env.example`. If psycopg cannot verify the server certificate using
+`PGSSLROOTCERT=system` on Windows, install `certifi` in your virtual
+environment and set `PGSSLROOTCERT` to the absolute path printed by
+`python -m certifi`.
+
+From the activated virtual environment, run:
+
+```powershell
+python manage.py migrate --noinput
+python manage.py runserver 127.0.0.1:8002
+```
+
+Open http://127.0.0.1:8002/. The local Django server now reads and writes to
+the shared database. Have one team member apply migrations when updating the
+shared schema. On a new demo database, run
+`python manage.py loaddata catalogue_demo` once to add sample events.
+Keep the connection details in the ignored `.env` file.
+
 ## Project structure
 
 ```text
