@@ -1,12 +1,13 @@
 import csv
 from datetime import date, datetime, timedelta, timezone as datetime_timezone
 from io import StringIO
+from types import SimpleNamespace
 from zoneinfo import ZoneInfo
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import AnonymousUser, Permission
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 from django.utils import timezone
 
@@ -14,7 +15,7 @@ from backend.modules.events.models import Category, Event
 from backend.modules.registrations.models import Registration
 
 from .models import Attendance
-from .services import AttendanceService, ParticipationReportQuery, calendar_range
+from .services import AttendanceService, CalendarQuery, ParticipationReportQuery, calendar_range
 
 User = get_user_model()
 
@@ -247,6 +248,88 @@ class ParticipationHistoryTests(TestCase):
         self.assertEqual(response.status_code, 302)
 
 
+class CalendarQueryTests(SimpleTestCase):
+    def setUp(self):
+        starts_at = datetime(2026, 6, 10, 12, tzinfo=ZoneInfo("Europe/Warsaw"))
+        self.events = [
+            SimpleNamespace(
+                id=event_id,
+                organizer_id=99,
+                title=title,
+                starts_at=starts_at,
+                category_name="Calendar category",
+            )
+            for event_id, title in enumerate(
+                (
+                    "Confirmed event",
+                    "Waiting event",
+                    "Pending event",
+                    "Cancelled event",
+                    "Unrelated event",
+                ),
+                start=1,
+            )
+        ]
+        registrations = [
+            SimpleNamespace(event_id=1, status=Registration.RegistrationStatus.CONFIRMED),
+            SimpleNamespace(event_id=2, status=Registration.RegistrationStatus.WAITING),
+            SimpleNamespace(event_id=3, status=Registration.RegistrationStatus.PENDING),
+            SimpleNamespace(event_id=4, status=Registration.RegistrationStatus.CANCELLED),
+        ]
+
+        class FakeEventQuery:
+            def list_published_events(self, category_id=None, date_from=None, date_to=None):
+                return [
+                    event for event in self.events
+                    if date_from <= event.starts_at < date_to
+                ]
+
+        class FakeRegistrationQuery:
+            def get_user_registrations(self, user_id):
+                return registrations
+
+        event_query = FakeEventQuery()
+        event_query.events = self.events
+        self.query = CalendarQuery(
+            event_query=event_query,
+            registration_query=FakeRegistrationQuery(),
+        )
+        self.actor = SimpleNamespace(is_authenticated=True, pk=7)
+
+    def get_calendar(self, **filters):
+        return self.query.get_calendar(
+            view_type="month",
+            selected_date=date(2026, 6, 15),
+            actor=self.actor,
+            **filters,
+        )
+
+    def test_registered_only_filters_active_registrations_and_marks_them(self):
+        calendar = self.get_calendar(registered_only=True)
+
+        self.assertEqual(
+            {item["event"].title for item in calendar["events"]},
+            {"Confirmed event", "Waiting event", "Pending event"},
+        )
+        for item in calendar["events"]:
+            self.assertTrue(item["is_registered"])
+            self.assertIn(item["registration_status"], {
+                Registration.RegistrationStatus.CONFIRMED,
+                Registration.RegistrationStatus.WAITING,
+                Registration.RegistrationStatus.PENDING,
+            })
+
+    def test_cancelled_and_unrelated_events_are_not_marked_as_registered(self):
+        calendar = self.get_calendar()
+
+        items_by_title = {item["event"].title: item for item in calendar["events"]}
+        self.assertTrue(items_by_title["Confirmed event"]["is_registered"])
+        self.assertTrue(items_by_title["Waiting event"]["is_registered"])
+        self.assertTrue(items_by_title["Pending event"]["is_registered"])
+        self.assertFalse(items_by_title["Cancelled event"]["is_registered"])
+        self.assertFalse(items_by_title["Unrelated event"]["is_registered"])
+
+
 class CalendarViewTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(username="calendar-user", password="pw")
@@ -325,6 +408,19 @@ class CalendarViewTests(TestCase):
         self.assertNotContains(week_response, "Next week event")
         self.assertContains(list_response, "End of list event")
         self.assertNotContains(list_response, "Outside list event")
+
+    def test_registered_only_filter_is_applied_and_preserved_for_anonymous_users(self):
+        event = self.create_event("Registered-only event", self.local_datetime(2026, 6, 10))
+
+        response = self.client.get(
+            reverse("participation:calendar_view", kwargs={"view_type": "month"}),
+            {"date": "2026-06-15", "registered_only": "1"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, event.title)
+        self.assertTrue(response.context["registered_only"])
+        self.assertIn("registered_only=1", response.context["previous_url"])
 
     def test_my_events_includes_owned_and_actively_registered_events(self):
         owned = self.create_event(

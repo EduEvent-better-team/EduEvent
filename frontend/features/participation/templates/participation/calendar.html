@@ -1,77 +1,117 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Event calendar — EduEvent{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'participation/calendar.css' %}">
+{% endblock %}
 {% block content %}
-<section class="participation-panel">
-    <h1>Event calendar</h1>
-    <nav aria-label="Calendar views">
+<section class="participation-calendar">
+    <header class="calendar-hero">
+        <div>
+            <p class="calendar-eyebrow">Plan your next experience</p>
+            <h1>Event calendar</h1>
+            <p class="calendar-intro">Browse upcoming events or quickly find the ones you registered for.</p>
+        </div>
+        <span class="calendar-hero-icon" aria-hidden="true"><i class="bi bi-calendar2-week"></i></span>
+    </header>
+
+    <nav class="calendar-view-tabs" aria-label="Calendar views">
         {% for option in view_types %}
-            <a href="{% url 'participation:calendar_view' view_type=option %}?date={{ selected_date|date:'Y-m-d' }}{% if category_id %}&amp;category={{ category_id }}{% endif %}{% if my_events %}&amp;my_events=1{% endif %}"{% if view_type == option %} aria-current="page"{% endif %}>{{ option|title }}</a>
+            <a class="calendar-view-tab{% if view_type == option %} is-active{% endif %}" href="{% url 'participation:calendar_view' view_type=option %}?date={{ selected_date|date:'Y-m-d' }}{% if category_id %}&amp;category={{ category_id }}{% endif %}{% if my_events %}&amp;my_events=1{% endif %}{% if registered_only %}&amp;registered_only=1{% endif %}"{% if view_type == option %} aria-current="page"{% endif %}>{{ option|title }}</a>
         {% endfor %}
     </nav>
-    <form method="get" action="{{ calendar_path }}">
-        <label for="calendar-date">Date</label>
-        <input id="calendar-date" type="date" name="date" value="{{ selected_date|date:'Y-m-d' }}">
-        <label for="calendar-category">Category</label>
-        <select id="calendar-category" name="category">
-            <option value="">All categories</option>
-            {% for category in categories %}
-            <option value="{{ category.pk }}" {% if category_id == category.pk %}selected{% endif %}>{{ category.name }}</option>
-            {% endfor %}
-        </select>
+
+    <form class="calendar-filters" method="get" action="{{ calendar_path }}">
+        <div class="calendar-filter-field">
+            <label for="calendar-date">Choose a date</label>
+            <input class="form-control" id="calendar-date" type="date" name="date" value="{{ selected_date|date:'Y-m-d' }}">
+        </div>
+        <div class="calendar-filter-field">
+            <label for="calendar-category">Category</label>
+            <select class="form-select" id="calendar-category" name="category">
+                <option value="">All categories</option>
+                {% for category in categories %}
+                <option value="{{ category.pk }}" {% if category_id == category.pk %}selected{% endif %}>{{ category.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
         {% if user.is_authenticated %}
-        <label><input type="checkbox" name="my_events" value="1" {% if my_events %}checked{% endif %}> My events</label>
+        <div class="calendar-filter-options">
+            <label class="calendar-check-option"><input class="form-check-input" type="checkbox" name="my_events" value="1" {% if my_events %}checked{% endif %}> <span>My events <small>Organised or registered</small></span></label>
+            <label class="calendar-check-option"><input class="form-check-input" type="checkbox" name="registered_only" value="1" {% if registered_only %}checked{% endif %}> <span>Registered only <small>Events you signed up for</small></span></label>
+        </div>
         {% endif %}
-        <button type="submit">Apply filters</button>
+        <button class="btn btn-edu-primary calendar-filter-button" type="submit"><i class="bi bi-funnel me-1" aria-hidden="true"></i>Apply filters</button>
     </form>
 
-    <nav aria-label="Calendar period">
-        <a href="{{ previous_url }}">Previous</a>
-        <strong>{{ label }}</strong>
-        <a href="{{ next_url }}">Next</a>
-    </nav>
+    <div class="calendar-period-bar">
+        <a class="btn btn-outline-secondary" href="{{ previous_url }}" aria-label="Previous period"><i class="bi bi-chevron-left" aria-hidden="true"></i><span class="visually-hidden">Previous</span></a>
+        <h2>{{ label }}</h2>
+        <a class="btn btn-outline-secondary" href="{{ next_url }}" aria-label="Next period"><span class="visually-hidden">Next</span><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+    </div>
 
     {% if view_type == "month" %}
-    <table class="calendar-month">
-        <thead><tr><th scope="col">Monday</th><th scope="col">Tuesday</th><th scope="col">Wednesday</th><th scope="col">Thursday</th><th scope="col">Friday</th><th scope="col">Saturday</th><th scope="col">Sunday</th></tr></thead>
-        <tbody>
-            {% for week in calendar_weeks %}
-            <tr>
-                {% for day in week %}
-                <td>
-                    {% if day %}
-                    <time datetime="{{ day.date|date:'Y-m-d' }}">{{ day.date|date:'j' }}</time>
-                    <ul>
-                        {% for item in day.events %}
-                        <li>{{ item.local_starts_at|date:'H:i' }} — {{ item.event.title }}</li>
-                        {% endfor %}
-                    </ul>
-                    {% endif %}
-                </td>
+    <div class="calendar-table-scroll">
+        <table class="calendar-month">
+            <thead><tr><th scope="col">Mon</th><th scope="col">Tue</th><th scope="col">Wed</th><th scope="col">Thu</th><th scope="col">Fri</th><th scope="col">Sat</th><th scope="col">Sun</th></tr></thead>
+            <tbody>
+                {% for week in calendar_weeks %}
+                <tr>
+                    {% for day in week %}
+                    <td class="{% if day.date == selected_date %}is-selected{% endif %}{% if not day %} is-outside{% endif %}">
+                        {% if day %}
+                        <time class="calendar-day-number" datetime="{{ day.date|date:'Y-m-d' }}">{{ day.date|date:'j' }}</time>
+                        <ul class="calendar-event-list">
+                            {% for item in day.events %}
+                            <li class="calendar-event{% if item.is_registered %} is-registered{% endif %}">
+                                <span class="calendar-event-time">{{ item.local_starts_at|date:'H:i' }}</span>
+                                <span class="calendar-event-title">{{ item.event.title }}</span>
+                                {% if item.is_registered %}<span class="calendar-registration-badge">Registered</span>{% endif %}
+                            </li>
+                            {% endfor %}
+                        </ul>
+                        {% endif %}
+                    </td>
+                    {% endfor %}
+                </tr>
                 {% endfor %}
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+            </tbody>
+        </table>
+    </div>
+    {% if not events %}<p class="calendar-empty-state">No published events in this month match your filters.</p>{% endif %}
     {% elif view_type == "week" %}
-    <section aria-label="Events this week">
+    <section class="calendar-week-list" aria-label="Events this week">
         {% for day in calendar_days %}
-        <h2>{{ day.date|date:'l, Y-m-d' }}</h2>
-        <ul>
+        <article class="calendar-week-day">
+            <h3>{{ day.date|date:'l, F j' }}</h3>
+            <ul class="calendar-event-list">
             {% for item in day.events %}
-            <li>{{ item.local_starts_at|date:'H:i' }} — {{ item.event.title }} ({{ item.event.category_name }})</li>
-            {% empty %}<li>No published events.</li>{% endfor %}
-        </ul>
+            <li class="calendar-week-event{% if item.is_registered %} is-registered{% endif %}">
+                <time datetime="{{ item.local_starts_at|date:'c' }}">{{ item.local_starts_at|date:'H:i' }}</time>
+                <div><strong>{{ item.event.title }}</strong><span>{{ item.event.category_name }} · {{ item.event.location }}</span></div>
+                {% if item.is_registered %}<span class="calendar-registration-badge">Registered{% if item.registration_status %} · {{ item.registration_status|title }}{% endif %}</span>{% endif %}
+            </li>
+            {% empty %}<li class="calendar-empty-day">No events scheduled.</li>{% endfor %}
+            </ul>
+        </article>
         {% endfor %}
     </section>
     {% else %}
-    <table>
-        <thead><tr><th scope="col">Starts</th><th scope="col">Event</th><th scope="col">Category</th><th scope="col">Location</th></tr></thead>
-        <tbody>
-            {% for item in events %}
-            <tr><td>{{ item.local_starts_at|date:'Y-m-d H:i T' }}</td><td>{{ item.event.title }}</td><td>{{ item.event.category_name }}</td><td>{{ item.event.location }}</td></tr>
-            {% empty %}<tr><td colspan="4">No published events in this period.</td></tr>{% endfor %}
-        </tbody>
-    </table>
+    <div class="calendar-list-table-wrap">
+        <table class="calendar-list-table">
+            <thead><tr><th scope="col">Starts</th><th scope="col">Event</th><th scope="col">Category</th><th scope="col">Location</th></tr></thead>
+            <tbody>
+                {% for item in events %}
+                <tr>
+                    <td><time datetime="{{ item.local_starts_at|date:'c' }}">{{ item.local_starts_at|date:'D, M j · H:i' }}</time></td>
+                    <td><strong>{{ item.event.title }}</strong>{% if item.is_registered %}<span class="calendar-registration-badge">Registered{% if item.registration_status %} · {{ item.registration_status|title }}{% endif %}</span>{% endif %}</td>
+                    <td><span class="calendar-category-badge">{{ item.event.category_name }}</span></td>
+                    <td>{{ item.event.location }}</td>
+                </tr>
+                {% empty %}<tr><td class="calendar-table-empty" colspan="4">No published events in this period match your filters.</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
     {% endif %}
 </section>
 {% endblock %}

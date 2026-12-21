@@ -94,6 +94,7 @@ def calendar(request, view_type=None):
     if raw_category_id.isdigit() and Category.objects.filter(pk=int(raw_category_id)).exists():
         category_id = int(raw_category_id)
     my_events = request.GET.get("my_events") in {"1", "true", "on"}
+    registered_only = request.GET.get("registered_only") in {"1", "true", "on"}
     selected_date = parse_calendar_date(request.GET.get("date"))
     calendar_data = CalendarQuery().get_calendar(
         view_type=view_type,
@@ -101,6 +102,7 @@ def calendar(request, view_type=None):
         category_id=category_id,
         actor=request.user,
         my_events=my_events,
+        registered_only=registered_only,
     )
 
     calendar_path = reverse("participation:calendar_view", kwargs={"view_type": view_type})
@@ -111,6 +113,8 @@ def calendar(request, view_type=None):
             query["category"] = category_id
         if my_events:
             query["my_events"] = "1"
+        if registered_only:
+            query["registered_only"] = "1"
         return f"{calendar_path}?{urlencode(query)}"
 
     calendar_data["previous_url"] = period_url(calendar_data["previous_date"])
@@ -119,6 +123,7 @@ def calendar(request, view_type=None):
     calendar_data["categories"] = Category.objects.all()
     calendar_data["category_id"] = category_id
     calendar_data["my_events"] = my_events
+    calendar_data["registered_only"] = registered_only
     calendar_data["view_types"] = ("month", "week", "list")
     return render(request, "participation/calendar.html", calendar_data)
 

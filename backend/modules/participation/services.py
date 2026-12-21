@@ -196,6 +196,7 @@ class CalendarQuery(ICalendarQuery):
         category_id: int | None = None,
         actor=None,
         my_events: bool = False,
+        registered_only: bool = False,
     ) -> dict:
         period = calendar_range(view_type, selected_date)
         events = self.event_query.list_published_events(
@@ -203,29 +204,39 @@ class CalendarQuery(ICalendarQuery):
             date_from=period["date_from"],
             date_to=period["date_to"],
         )
+        registration_status_by_event = {}
+        is_authenticated = getattr(actor, "is_authenticated", False)
+        if is_authenticated:
+            active_statuses = {
+                Registration.RegistrationStatus.PENDING,
+                Registration.RegistrationStatus.WAITING,
+                Registration.RegistrationStatus.CONFIRMED,
+            }
+            registration_status_by_event = {
+                entry.event_id: entry.status
+                for entry in self.registration_query.get_user_registrations(actor.pk)
+                if entry.status in active_statuses
+            }
+
+        registered_event_ids = set(registration_status_by_event)
+        if registered_only:
+            events = [event for event in events if event.id in registered_event_ids]
         if my_events:
-            if getattr(actor, "is_authenticated", False):
-                active_statuses = {
-                    Registration.RegistrationStatus.PENDING,
-                    Registration.RegistrationStatus.WAITING,
-                    Registration.RegistrationStatus.CONFIRMED,
-                }
-                registrations = self.registration_query.get_user_registrations(actor.pk)
-                registered_event_ids = {
-                    entry.event_id for entry in registrations if entry.status in active_statuses
-                }
-                events = [
-                    event
-                    for event in events
-                    if event.organizer_id == actor.pk or event.id in registered_event_ids
-                ]
-            else:
-                events = []
+            events = [
+                event
+                for event in events
+                if is_authenticated
+                and (
+                    event.organizer_id == actor.pk or event.id in registered_event_ids
+                )
+            ]
 
         display_events = [
             {
                 "event": event,
                 "local_starts_at": timezone.localtime(event.starts_at),
+                "is_registered": event.id in registered_event_ids,
+                "registration_status": registration_status_by_event.get(event.id),
             }
             for event in events
         ]
