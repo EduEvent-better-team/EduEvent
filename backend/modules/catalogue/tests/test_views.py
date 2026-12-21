@@ -3,6 +3,7 @@ from urllib.parse import parse_qs, urlsplit
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.shortcuts import resolve_url
 from django.test import TestCase
 from django.urls import reverse
 
@@ -116,7 +117,7 @@ class CatalogueViewTests(TestCase):
     def test_guest_sees_login_link_with_next(self):
         response = self.get_detail()
         self.assertContains(response, "Log in to register")
-        self.assertContains(response, f'href="{settings.LOGIN_URL}?next=/catalogue/1/"')
+        self.assertContains(response, f'href="{resolve_url(settings.LOGIN_URL)}?next=/catalogue/1/"')
         self.assertNotContains(response, 'action="/registrations/')
 
     def test_signed_in_user_sees_register_action(self):
