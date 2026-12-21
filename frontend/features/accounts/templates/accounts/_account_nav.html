@@ -1,0 +1,10 @@
+{% load static %}
+<link rel="stylesheet" href="{% static 'accounts/accounts.css' %}">
+<nav class="nav nav-pills accounts-nav mb-4" aria-label="Account">
+    <a class="nav-link{% if active == 'profile' %} active{% endif %}" href="{% url 'accounts:profile' %}">Profile</a>
+    <a class="nav-link{% if active == 'password' %} active{% endif %}" href="{% url 'accounts:password_change' %}">Password</a>
+    {% if user_context.is_administrator %}
+    <a class="nav-link{% if active == 'users' %} active{% endif %}" href="{% url 'accounts:user_list' %}">Users</a>
+    <a class="nav-link{% if active == 'settings' %} active{% endif %}" href="{% url 'accounts:settings' %}">Settings</a>
+    {% endif %}
+</nav>

@@ -56,6 +56,7 @@ INSTALLED_APPS = [
     'backend.modules.events.apps.EventsConfig',
     "backend.modules.registrations.apps.RegistrationsConfig",
     'backend.modules.catalogue.apps.CatalogueConfig',
+    'backend.modules.accounts.apps.AccountsConfig',
 ]
 
 MIDDLEWARE = [
@@ -84,6 +85,8 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                # C1: roles of the current user for base.html
+                'backend.modules.accounts.context_processors.user_context',
             ],
         },
     },
@@ -98,6 +101,7 @@ MIGRATION_MODULES = {
     "core": "database.migrations.core",
     "events": "database.migrations.events",
     "registrations": "database.migrations.registrations",
+    "accounts": "database.migrations.accounts",
 }
 
 FIXTURE_DIRS = [BASE_DIR / "database" / "demo-data"]
@@ -118,6 +122,15 @@ DATABASES = {
     }
 }
 
+
+# C1 Accounts and permissions
+AUTHENTICATION_BACKENDS = ["backend.modules.accounts.backends.EmailBackend"]
+LOGIN_URL = "accounts:login"
+LOGIN_REDIRECT_URL = "/"
+LOGOUT_REDIRECT_URL = "/"
+
+# Bootstrap has no "alert-error" class, base.html needs "alert-danger".
+MESSAGE_TAGS = {40: "danger"}  # messages.ERROR
 
 # Password validation
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ account.get_display_name }} | EduEvent{% endblock %}
+{% block content %}
+{% include "accounts/_account_nav.html" with active="users" %}
+<p><a href="{% url 'accounts:user_list' %}">&larr; Back to user accounts</a></p>
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h4 mb-3">{{ account.get_display_name }}</h1>
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% include "accounts/_form_fields.html" %}
+                    <button type="submit" class="btn btn-edu-primary">Save account</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-3">Roles</h2>
+                <form method="post" action="{% url 'accounts:user_roles' account.pk %}">
+                    {% csrf_token %}
+                    {% include "accounts/_form_fields.html" with form=roles_form %}
+                    <button type="submit" class="btn btn-edu-accent">Save roles</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
