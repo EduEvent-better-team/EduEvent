@@ -10,7 +10,7 @@ The Group 3 events module provides organiser event management, categories, parti
 
 The Group 2 accounts module provides registration, e-mail login, profiles, the roles Participant, Organiser and Administrator, user administration and basic settings. See [Accounts and permissions](docs/accounts.md) for roles, permissions, the user context, routes and setup.
 
-The participant catalogue, event registration, attendance, reports and the calendar are not implemented yet.
+The participant catalogue supports search, filters and seat availability. Participants can register, cancel and join a waiting list. Organisers can record attendance and export reports, and participants can browse their history and the event calendar.
 
 ## Local setup on Windows
 
