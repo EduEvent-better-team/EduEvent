@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Participation reports — EduEvent{% endblock %}
+{% block content %}
+<section class="participation-panel">
+    <h1>Participation reports</h1>
+    <p><a href="{% url 'participation:report_csv' %}">Download report CSV</a></p>
+
+    <h2>By event</h2>
+    <table>
+        <thead><tr><th scope="col">Event</th><th scope="col">Category</th><th scope="col">Confirmed registrations</th><th scope="col">Attended</th><th scope="col">No-shows</th><th scope="col">No-show rate</th></tr></thead>
+        <tbody>
+            {% for summary in event_summaries %}
+            <tr>
+                <td>{{ summary.event_title }}</td>
+                <td>{{ summary.category_name }}</td>
+                <td>{{ summary.registered_count }}</td>
+                <td>{{ summary.attended_count }}</td>
+                <td>{{ summary.no_show_count }}</td>
+                <td>{{ summary.no_show_rate|floatformat:1 }}%</td>
+            </tr>
+            {% empty %}<tr><td colspan="6">There are no events to report.</td></tr>{% endfor %}
+        </tbody>
+    </table>
+
+    <h2>By category</h2>
+    <table>
+        <thead><tr><th scope="col">Category</th><th scope="col">Confirmed registrations</th><th scope="col">Attended</th><th scope="col">No-shows</th><th scope="col">No-show rate</th></tr></thead>
+        <tbody>
+            {% for summary in category_summaries %}
+            <tr>
+                <td>{{ summary.category_name }}</td>
+                <td>{{ summary.registered_count }}</td>
+                <td>{{ summary.attended_count }}</td>
+                <td>{{ summary.no_show_count }}</td>
+                <td>{{ summary.no_show_rate|floatformat:1 }}%</td>
+            </tr>
+            {% empty %}<tr><td colspan="5">There are no categories to report.</td></tr>{% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

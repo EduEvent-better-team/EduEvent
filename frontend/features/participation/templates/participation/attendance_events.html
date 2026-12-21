@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Attendance management — EduEvent{% endblock %}
+{% block content %}
+<section class="participation-panel">
+    <h1>Attendance management</h1>
+    <table>
+        <thead><tr><th scope="col">Event</th><th scope="col">Starts</th><th scope="col">Category</th><th scope="col">Status</th><th scope="col">Attendance</th></tr></thead>
+        <tbody>
+            {% for event in events %}
+            <tr>
+                <td>{{ event.title }}</td>
+                <td>{{ event.starts_at|date:"Y-m-d H:i T" }}</td>
+                <td>{{ event.category.name }}</td>
+                <td>{{ event.get_status_display }}</td>
+                <td><a href="{% url 'participation:attendance_list' event_id=event.pk %}">Manage attendance</a></td>
+            </tr>
+            {% empty %}<tr><td colspan="5">There are no events available for attendance management.</td></tr>{% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Attendance — {{ event.title }}{% endblock %}
+{% block content %}
+<section class="participation-panel">
+    <h1>Attendance: {{ event.title }}</h1>
+    <p><a href="{% url 'participation:attendance_csv' event_id=event.pk %}">Download attendance CSV</a></p>
+    <table>
+        <caption>Confirmed participants</caption>
+        <thead>
+            <tr><th scope="col">Participant</th><th scope="col">Status</th><th scope="col">Updated</th><th scope="col">Action</th></tr>
+        </thead>
+        <tbody>
+            {% for entry in entries %}
+            <tr>
+                <td>{{ entry.participant_name }} ({{ entry.participant_username }})</td>
+                <td>{% if entry.status %}{{ entry.status|title }}{% else %}Not recorded{% endif %}</td>
+                <td>{% if entry.updated_at %}{{ entry.updated_at|date:"Y-m-d H:i T" }}{% else %}—{% endif %}</td>
+                <td>
+                    <form method="post" action="{% url 'participation:attendance_update' event_id=event.pk participant_id=entry.participant_id %}">
+                        {% csrf_token %}
+                        <label for="status-{{ entry.participant_id }}">Attendance status</label>
+                        <select id="status-{{ entry.participant_id }}" name="status">
+                            {% for value, label in status_choices %}
+                            <option value="{{ value }}" {% if entry.status == value %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit">Save</button>
+                    </form>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4">There are no confirmed participants for this event.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

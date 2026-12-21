@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Participation history — EduEvent{% endblock %}
+{% block content %}
+<section class="participation-panel">
+    <h1>Participation history</h1>
+    {% for heading, entries, empty_message in history_sections %}
+    <h2>{{ heading }}</h2>
+    <table>
+        <thead><tr><th scope="col">Event</th><th scope="col">Starts</th><th scope="col">Category</th><th scope="col">Registration</th><th scope="col">Attendance</th></tr></thead>
+        <tbody>
+            {% for entry in entries %}
+            <tr>
+                <td>{{ entry.event_title }}</td>
+                <td>{{ entry.event_starts_at|date:"Y-m-d H:i T" }}</td>
+                <td>{{ entry.category_name }}</td>
+                <td>{{ entry.registration_status|title }}</td>
+                <td>{% if entry.attendance_status %}{{ entry.attendance_status|title }}{% else %}Not recorded{% endif %}</td>
+            </tr>
+            {% empty %}<tr><td colspan="5">{{ empty_message }}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endfor %}
+</section>
+{% endblock %}

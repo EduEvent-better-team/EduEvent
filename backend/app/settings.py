@@ -57,6 +57,7 @@ INSTALLED_APPS = [
     "backend.modules.registrations.apps.RegistrationsConfig",
     'backend.modules.catalogue.apps.CatalogueConfig',
     'backend.modules.accounts.apps.AccountsConfig',
+    "backend.modules.participation.apps.ParticipationConfig",
 ]
 
 MIDDLEWARE = [
@@ -102,6 +103,7 @@ MIGRATION_MODULES = {
     "events": "database.migrations.events",
     "registrations": "database.migrations.registrations",
     "accounts": "database.migrations.accounts",
+    "participation": "database.migrations.participation",
 }
 
 FIXTURE_DIRS = [BASE_DIR / "database" / "demo-data"]
