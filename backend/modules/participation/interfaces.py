@@ -56,7 +56,13 @@ class IHistoryQuery(Protocol):
 
 class ICalendarQuery(Protocol):
     def get_calendar(
-        self, view_type: str, selected_date: date, category_id: int | None, actor, my_events: bool
+        self,
+        view_type: str,
+        selected_date: date,
+        category_id: int | None,
+        actor,
+        my_events: bool,
+        registered_only: bool = False,
     ) -> dict: ...
 
 
